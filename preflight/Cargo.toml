@@ -19,5 +19,5 @@ sha2 = "0.11"
 pcilibs-rs = { git = "https://github.com/kata-containers/pcilibs-rs", rev = "f6831fa878ec315ab477ccb88fbf8ec6cbd4cdca", features = ["cc"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-rstest = "0.28"
+rstest = "0.29"
 tempfile = "3"
