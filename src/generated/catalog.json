@@ -22,21 +22,21 @@
           "displayName": "kubeadm",
           "kataDeployValue": "k8s",
           "defaultConfigurationOnly": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "k0s",
           "displayName": "k0s",
           "kataDeployValue": "k0s",
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "k3s",
           "displayName": "K3s",
           "kataDeployValue": "k3s",
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "microk8s",
@@ -46,18 +46,18 @@
             "erofs": "MicroK8s bundles containerd older than 2.2; EROFS requires containerd 2.2 or newer."
           },
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "rke2",
           "displayName": "RKE2",
           "kataDeployValue": "rke2",
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         }
       ],
       "selinuxValuesPath": "selinux.enabled",
-      "selinuxSourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+      "selinuxSourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
     },
     "charts": {
       "krab": {
@@ -655,7 +655,7 @@
             "job": {
               "dispatcherImage": {
                 "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-                "tag": "0.3.0"
+                "tag": "0.5.0"
               }
             }
           },
@@ -801,7 +801,7 @@
           "job": {
             "dispatcherImage": {
               "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-              "tag": "0.4.0"
+              "tag": "0.5.0"
             }
           }
         }
@@ -1191,7 +1191,7 @@
             "job": {
               "dispatcherImage": {
                 "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-                "tag": "0.3.0"
+                "tag": "0.5.0"
               }
             },
             "snapshotter": {
@@ -1464,7 +1464,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "clh-azure-runtime-rs",
@@ -1474,7 +1474,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "dragonball",
@@ -1484,7 +1484,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "qemu-runtime-rs",
@@ -1497,7 +1497,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "openvmm-azure-runtime-rs",
@@ -1507,7 +1507,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "qemu-nvidia-cpu-runtime-rs",
@@ -1694,7 +1694,7 @@
           "job": {
             "dispatcherImage": {
               "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-              "tag": "0.4.0"
+              "tag": "0.5.0"
             }
           }
         }
@@ -1781,7 +1781,7 @@
             "job": {
               "dispatcherImage": {
                 "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-                "tag": "0.3.0"
+                "tag": "0.5.0"
               }
             },
             "snapshotter": {
@@ -1863,7 +1863,7 @@
           "job": {
             "dispatcherImage": {
               "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-              "tag": "0.4.0"
+              "tag": "0.5.0"
             }
           }
         }
@@ -1883,7 +1883,7 @@
         "resourceName": "",
         "nvSwitchResourceName": "",
         "resourceNaming": "",
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
     },
     {
@@ -1921,7 +1921,7 @@
             "job": {
               "dispatcherImage": {
                 "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-                "tag": "0.3.0"
+                "tag": "0.5.0"
               }
             },
             "snapshotter": {
@@ -2006,7 +2006,7 @@
           "job": {
             "dispatcherImage": {
               "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-              "tag": "0.4.0"
+              "tag": "0.5.0"
             }
           }
         }
@@ -2026,7 +2026,7 @@
         "resourceName": "",
         "nvSwitchResourceName": "",
         "resourceNaming": "",
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
     },
     {
@@ -2064,7 +2064,7 @@
             "job": {
               "dispatcherImage": {
                 "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-                "tag": "0.3.0"
+                "tag": "0.5.0"
               }
             },
             "snapshotter": {
@@ -2146,7 +2146,7 @@
           "job": {
             "dispatcherImage": {
               "reference": "ghcr.io/kata-containers/k8s-job-dispatcher",
-              "tag": "0.4.0"
+              "tag": "0.5.0"
             }
           }
         }
@@ -2166,7 +2166,7 @@
         "resourceName": "",
         "nvSwitchResourceName": "",
         "resourceNaming": "",
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
     }
   ]
