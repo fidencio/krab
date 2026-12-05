@@ -29,12 +29,12 @@
     {
       "id": "kata-values",
       "repository": "kata-containers/kata-containers",
-      "ref": "f9cbda4d235b345340bf461e4aaba8c89e841d8d",
-      "release": "4.4.0",
+      "ref": "4a42896d96d92b0e762fe86bf6d3e680f0b7b604",
+      "pullRequest": 14644,
       "draft": false,
       "path": "tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml",
-      "sha256": "7fb3da0bf7f81d6dab6477481a1ff3945d2de493d872ac487b79888b0371e674",
-      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+      "sha256": "9d8df0badafaff4ab53003b5cd582ae28fc4b89fa06ceb326400d61b0a5f7243",
+      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
     },
     {
       "id": "kata-node-feature-rule",
@@ -139,12 +139,12 @@
     {
       "id": "provisioner-values",
       "repository": "kata-containers/kata-device-provisioner",
-      "ref": "0429c4e117aa7dcd64c9267d5f083670180407f3",
-      "release": "v0.1.0-alpha.3",
+      "ref": "fdfe46eb0ab5816943710079a1fb9d2f0f46b04b",
+      "pullRequest": 41,
       "draft": false,
       "path": "deploy/helm/kata-device-provisioner/values.yaml",
-      "sha256": "f8169d4314a6641caf83009e856f8da05841a57dd2726e9432bf050bfadc6750",
-      "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/values.yaml"
+      "sha256": "ba6795c95255690b14d832df23c6950834022286d98b2a8ed3c06656650a1c3c",
+      "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/fdfe46eb0ab5816943710079a1fb9d2f0f46b04b/deploy/helm/kata-device-provisioner/values.yaml"
     },
     {
       "id": "provisioner-node-feature-rule",
