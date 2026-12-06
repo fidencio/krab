@@ -1,5 +1,5 @@
 # Build once; configure each static installation with krab-profile.json at runtime.
-FROM rust:1.100.0-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6defdc3d19a0e291951b7a37 AS engine
+FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS engine
 RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN rustup target add wasm32-unknown-unknown
 WORKDIR /app
@@ -20,6 +20,6 @@ COPY --from=engine /app/src/generated/engine ./src/generated/engine
 COPY --from=engine /app/src/generated/core-build.json ./src/generated/core-build.json
 RUN BASE_PATH=./ npm run build
 
-FROM nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 COPY --from=website /app/dist /usr/share/nginx/html
 EXPOSE 80
