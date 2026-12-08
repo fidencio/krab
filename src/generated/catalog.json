@@ -120,10 +120,10 @@
       },
       "provisioner": {
         "chartName": "kata-device-provisioner",
-        "version": "0.1.0-alpha.3",
-        "appVersion": "0.1.0-alpha.3",
+        "version": "0.1.0",
+        "appVersion": "0.1.0",
         "required": false,
-        "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/Chart.yaml"
       }
     },
     "attestation": {
@@ -175,7 +175,7 @@
           "availability": "pending",
           "availabilityReason": "Kata Containers support pending",
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -202,10 +202,10 @@
               },
               "profileName": "GBx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         },
         {
@@ -227,8 +227,8 @@
           "availability": "available",
           "availabilityReason": null,
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -241,13 +241,15 @@
               "label": "`off`",
               "description": "HGX Bx00: SXM boards bound for passthrough, confidential computing left off.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "off",
+                "p2pRdma": true,
                 "nodeFeatureRule": {
                   "enabled": true
                 },
                 "nodeSelector": {
                   "kata.feature.node.kubernetes.io/nvidia-blackwell": "true",
-                  "kata.feature.node.kubernetes.io/nvidia-nvswitch": "true"
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true"
                 },
                 "job": {
                   "parallelism": 2,
@@ -256,7 +258,7 @@
               },
               "profileName": "HGX-Bx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml"
             },
             {
               "id": "on",
@@ -269,13 +271,14 @@
               "label": "`on` — single-GPU and multi-GPU",
               "description": "HGX Bx00: CC mode on, one GPU or the whole board to a confidential VM.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "on",
                 "nodeFeatureRule": {
                   "enabled": true
                 },
                 "nodeSelector": {
                   "kata.feature.node.kubernetes.io/nvidia-blackwell": "true",
-                  "kata.feature.node.kubernetes.io/nvidia-nvswitch": "true"
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true"
                 },
                 "job": {
                   "parallelism": 2,
@@ -284,10 +287,10 @@
               },
               "profileName": "HGX-Bx00-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         },
         {
@@ -311,8 +314,8 @@
           "availability": "available",
           "availabilityReason": null,
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -325,7 +328,9 @@
               "label": "`off`",
               "description": "HGX Hx00: SXM boards bound for passthrough, confidential computing left off.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "off",
+                "p2pRdma": true,
                 "nodeFeatureRule": {
                   "enabled": true
                 },
@@ -340,7 +345,7 @@
               },
               "profileName": "HGX-Hx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml"
             },
             {
               "id": "ppcie",
@@ -352,6 +357,7 @@
               "label": "`ppcie`, whole board",
               "description": "HGX Hx00: the whole board to one confidential VM, via Protected PCIe.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "ppcie",
                 "nodeFeatureRule": {
                   "enabled": true
@@ -367,10 +373,10 @@
               },
               "profileName": "HGX-Hx00-PPCIE",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         },
         {
@@ -385,8 +391,8 @@
           "availability": "available",
           "availabilityReason": null,
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -408,6 +414,7 @@
                 },
                 "nodeSelectorExpressions": [
                   "!kata.feature.node.kubernetes.io/nvidia-nvswitch",
+                  "!kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate",
                   "!kata.feature.node.kubernetes.io/nvidia-c2c"
                 ],
                 "job": {
@@ -416,7 +423,7 @@
               },
               "profileName": "PCIE-GPU",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml"
             },
             {
               "id": "on",
@@ -438,6 +445,7 @@
                 },
                 "nodeSelectorExpressions": [
                   "!kata.feature.node.kubernetes.io/nvidia-nvswitch",
+                  "!kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate",
                   "!kata.feature.node.kubernetes.io/nvidia-c2c"
                 ],
                 "job": {
@@ -446,10 +454,10 @@
               },
               "profileName": "PCIE-GPU-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         }
       ],
@@ -784,19 +792,19 @@
       "provisioner": {
         "chart": {
           "name": "kata-device-provisioner",
-          "version": "0.1.0-alpha.3",
-          "appVersion": "0.1.0-alpha.3",
+          "version": "0.1.0",
+          "appVersion": "0.1.0",
           "namespace": "kata-system",
           "repository": "kata-containers/kata-device-provisioner",
-          "ref": "0429c4e117aa7dcd64c9267d5f083670180407f3",
+          "ref": "a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc",
           "chartPath": "deploy/helm/kata-device-provisioner",
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/Chart.yaml",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/Chart.yaml",
           "experimental": true
         },
         "values": {
           "image": {
             "reference": "ghcr.io/kata-containers/kata-device-provisioner",
-            "tag": "0.1.0-alpha.3"
+            "tag": "0.1.0"
           },
           "job": {
             "dispatcherImage": {
@@ -894,7 +902,7 @@
           "availability": "pending",
           "availabilityReason": "Kata Containers support pending",
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -921,10 +929,10 @@
               },
               "profileName": "GBx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         },
         {
@@ -946,8 +954,8 @@
           "availability": "available",
           "availabilityReason": null,
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -960,13 +968,15 @@
               "label": "`off`",
               "description": "HGX Bx00: SXM boards bound for passthrough, confidential computing left off.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "off",
+                "p2pRdma": true,
                 "nodeFeatureRule": {
                   "enabled": true
                 },
                 "nodeSelector": {
                   "kata.feature.node.kubernetes.io/nvidia-blackwell": "true",
-                  "kata.feature.node.kubernetes.io/nvidia-nvswitch": "true"
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true"
                 },
                 "job": {
                   "parallelism": 2,
@@ -975,7 +985,7 @@
               },
               "profileName": "HGX-Bx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml"
             },
             {
               "id": "on",
@@ -988,13 +998,14 @@
               "label": "`on` — single-GPU and multi-GPU",
               "description": "HGX Bx00: CC mode on, one GPU or the whole board to a confidential VM.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "on",
                 "nodeFeatureRule": {
                   "enabled": true
                 },
                 "nodeSelector": {
                   "kata.feature.node.kubernetes.io/nvidia-blackwell": "true",
-                  "kata.feature.node.kubernetes.io/nvidia-nvswitch": "true"
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true"
                 },
                 "job": {
                   "parallelism": 2,
@@ -1003,10 +1014,10 @@
               },
               "profileName": "HGX-Bx00-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         },
         {
@@ -1030,8 +1041,8 @@
           "availability": "available",
           "availabilityReason": null,
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -1044,7 +1055,9 @@
               "label": "`off`",
               "description": "HGX Hx00: SXM boards bound for passthrough, confidential computing left off.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "off",
+                "p2pRdma": true,
                 "nodeFeatureRule": {
                   "enabled": true
                 },
@@ -1059,7 +1072,7 @@
               },
               "profileName": "HGX-Hx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml"
             },
             {
               "id": "ppcie",
@@ -1071,6 +1084,7 @@
               "label": "`ppcie`, whole board",
               "description": "HGX Hx00: the whole board to one confidential VM, via Protected PCIe.",
               "values": {
+                "bindFabric": true,
                 "ccMode": "ppcie",
                 "nodeFeatureRule": {
                   "enabled": true
@@ -1086,10 +1100,10 @@
               },
               "profileName": "HGX-Hx00-PPCIE",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         },
         {
@@ -1104,8 +1118,8 @@
           "availability": "available",
           "availabilityReason": null,
           "evidenceUrls": [
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
-            "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
             "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
@@ -1127,6 +1141,7 @@
                 },
                 "nodeSelectorExpressions": [
                   "!kata.feature.node.kubernetes.io/nvidia-nvswitch",
+                  "!kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate",
                   "!kata.feature.node.kubernetes.io/nvidia-c2c"
                 ],
                 "job": {
@@ -1135,7 +1150,7 @@
               },
               "profileName": "PCIE-GPU",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml"
             },
             {
               "id": "on",
@@ -1157,6 +1172,7 @@
                 },
                 "nodeSelectorExpressions": [
                   "!kata.feature.node.kubernetes.io/nvidia-nvswitch",
+                  "!kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate",
                   "!kata.feature.node.kubernetes.io/nvidia-c2c"
                 ],
                 "job": {
@@ -1165,10 +1181,10 @@
               },
               "profileName": "PCIE-GPU-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
-              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml"
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml"
             }
           ],
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
         }
       ],
@@ -1680,19 +1696,19 @@
       "provisioner": {
         "chart": {
           "name": "kata-device-provisioner",
-          "version": "0.1.0-alpha.3",
-          "appVersion": "0.1.0-alpha.3",
+          "version": "0.1.0",
+          "appVersion": "0.1.0",
           "namespace": "kata-system",
           "repository": "kata-containers/kata-device-provisioner",
-          "ref": "0429c4e117aa7dcd64c9267d5f083670180407f3",
+          "ref": "a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc",
           "chartPath": "deploy/helm/kata-device-provisioner",
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/Chart.yaml",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/Chart.yaml",
           "experimental": true
         },
         "values": {
           "image": {
             "reference": "ghcr.io/kata-containers/kata-device-provisioner",
-            "tag": "0.1.0-alpha.3"
+            "tag": "0.1.0"
           },
           "job": {
             "dispatcherImage": {
@@ -1852,19 +1868,19 @@
       "provisioner": {
         "chart": {
           "name": "kata-device-provisioner",
-          "version": "0.1.0-alpha.3",
-          "appVersion": "0.1.0-alpha.3",
+          "version": "0.1.0",
+          "appVersion": "0.1.0",
           "namespace": "kata-system",
           "repository": "kata-containers/kata-device-provisioner",
-          "ref": "0429c4e117aa7dcd64c9267d5f083670180407f3",
+          "ref": "a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc",
           "chartPath": "deploy/helm/kata-device-provisioner",
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/Chart.yaml",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/Chart.yaml",
           "experimental": true
         },
         "values": {
           "image": {
             "reference": "ghcr.io/kata-containers/kata-device-provisioner",
-            "tag": "0.1.0-alpha.3"
+            "tag": "0.1.0"
           },
           "job": {
             "dispatcherImage": {
@@ -1995,19 +2011,19 @@
       "provisioner": {
         "chart": {
           "name": "kata-device-provisioner",
-          "version": "0.1.0-alpha.3",
-          "appVersion": "0.1.0-alpha.3",
+          "version": "0.1.0",
+          "appVersion": "0.1.0",
           "namespace": "kata-system",
           "repository": "kata-containers/kata-device-provisioner",
-          "ref": "0429c4e117aa7dcd64c9267d5f083670180407f3",
+          "ref": "a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc",
           "chartPath": "deploy/helm/kata-device-provisioner",
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/Chart.yaml",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/Chart.yaml",
           "experimental": true
         },
         "values": {
           "image": {
             "reference": "ghcr.io/kata-containers/kata-device-provisioner",
-            "tag": "0.1.0-alpha.3"
+            "tag": "0.1.0"
           },
           "job": {
             "dispatcherImage": {
@@ -2135,19 +2151,19 @@
       "provisioner": {
         "chart": {
           "name": "kata-device-provisioner",
-          "version": "0.1.0-alpha.3",
-          "appVersion": "0.1.0-alpha.3",
+          "version": "0.1.0",
+          "appVersion": "0.1.0",
           "namespace": "kata-system",
           "repository": "kata-containers/kata-device-provisioner",
-          "ref": "0429c4e117aa7dcd64c9267d5f083670180407f3",
+          "ref": "a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc",
           "chartPath": "deploy/helm/kata-device-provisioner",
-          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/0429c4e117aa7dcd64c9267d5f083670180407f3/deploy/helm/kata-device-provisioner/Chart.yaml",
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/Chart.yaml",
           "experimental": true
         },
         "values": {
           "image": {
             "reference": "ghcr.io/kata-containers/kata-device-provisioner",
-            "tag": "0.1.0-alpha.3"
+            "tag": "0.1.0"
           },
           "job": {
             "dispatcherImage": {

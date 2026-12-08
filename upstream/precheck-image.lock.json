@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "reference": "ghcr.io/kata-containers/kata-device-provisioner",
-  "tag": "0.1.0-alpha.3",
-  "digest": "sha256:51e611b31ac6f447b7fd71e57ea74f6d85c65bafaaaccb6827ede779d71cf2c3",
+  "tag": "0.1.0",
+  "digest": "sha256:72d7afade52b79d0ea6b6ef12092f99f5b9d194bc8cd5b4af35abcf4e558e4d3",
   "platforms": [
     "linux/amd64",
     "linux/arm64"

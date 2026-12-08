@@ -41,7 +41,7 @@ dependencies:
     repository: oci://ghcr.io/kata-containers/kata-device-plugin-charts
     condition: kata-device-plugin.enabled,nvidia.enabled
   - name: kata-device-provisioner
-    version: "0.1.0-alpha.3"
+    version: "0.1.0"
     repository: oci://ghcr.io/kata-containers/kata-device-provisioner-charts
     condition: kata-device-provisioner.enabled,nvidia.enabled
   - name: intel-tdx-qgs
