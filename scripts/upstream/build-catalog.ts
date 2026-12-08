@@ -65,7 +65,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
     qgsChart, kataChart, kataVersions, nfdChart, nfdValues, plannedArchitecture,
     krabChart, krabValues, krabSchema, kataValuesRaw, kataValues, kataShimSources,
     kataProfile, provisionerChart, provisionerValues, devicePluginChart,
-    provisionerReadme, pluginCode, pluginValues, kataChartReference,
+    provisionerReadme, pluginIndex, pluginValues, kataChartReference,
     provisionerNamespace,
   } = inputs
   const krabChartPath = resolve(root, 'charts/krab/Chart.yaml')
@@ -659,14 +659,17 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
     },
   }
 
-  const gpuResource = requireValue(
-    pluginCode.match(/name:\s*"(nvidia\.com\/gpu)"/)?.[1],
-    'Unable to find the NVIDIA GPU resource name',
-  )
-  const nvSwitchResource = requireValue(
-    pluginCode.match(/name:\s*"(nvidia\.com\/nvswitch)"/)?.[1],
-    'Unable to find the NVIDIA NVSwitch resource name',
-  )
+  if (pluginIndex.schemaVersion !== 1) throw new Error('Unsupported device plugin resource index')
+  const aliasResource = (unit: 'gpu' | 'fabric') => {
+    const names = new Set(pluginIndex.resourceNaming.aliasResources
+      .filter((resource) => resource.unit === unit)
+      .map((resource) => resource.name))
+    const [name] = names
+    if (names.size !== 1 || !name) throw new Error(`Expected one device plugin resource name for ${unit}`)
+    return name
+  }
+  const gpuResource = aliasResource('gpu')
+  const nvSwitchResource = aliasResource('fabric')
 
   const tableRows = provisionerReadme
     .split('\n')
@@ -851,7 +854,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
           resourceName: gpuResource,
           nvSwitchResourceName: nvSwitchResource,
           resourceNaming: pluginValues.resourceNaming,
-          sourceUrl: sourceLink('device-plugin-code'),
+          sourceUrl: sourceLink('device-plugin-index'),
         },
       },
       {
@@ -920,7 +923,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
           resourceName: gpuResource,
           nvSwitchResourceName: nvSwitchResource,
           resourceNaming: pluginValues.resourceNaming,
-          sourceUrl: sourceLink('device-plugin-code'),
+          sourceUrl: sourceLink('device-plugin-index'),
         },
       },
       ...teeVendors,

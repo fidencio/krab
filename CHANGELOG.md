@@ -6,6 +6,7 @@ All notable changes to KRAB are documented in this file.
 
 ### Changed
 
+- Update kata-device-plugin to 0.2.0.
 - Update the Linux preflight PCI inventory dependency to pcilibs-rs 0.2.1.
 
 ## [0.4.0] - 2026-11-18

@@ -63,27 +63,27 @@ sources:
     path: docs/usage/features.md
     cache: node-feature-discovery/features.md
     sha256: a05ce292e2b104e4690bc02255ac3ce3a63e5850a43d68dd99dd7c5684a5ca33
-  - id: device-plugin-code
+  - id: device-plugin-index
     repository: kata-containers/kata-device-plugin
-    ref: 02f869a706207845cec4879a38924c9094b00c7d
-    release: v0.2.0-rc.2
-    path: src/vfio.rs
-    cache: kata-device-plugin/vfio.rs
-    sha256: 830d503ef21e87f8fb96f2ffedb8fcc021faade2ffec2c8295bec53fefd89c9b
+    ref: f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5
+    release: v0.2.0
+    path: deploy/helm/kata-device-plugin/index.json
+    cache: kata-device-plugin/index.json
+    sha256: 735374f5581d3fa4934eac5e071a0f6c7df8e5dff3d3cf8e842b3ad8631b2f7c
   - id: device-plugin-chart
     repository: kata-containers/kata-device-plugin
-    ref: 02f869a706207845cec4879a38924c9094b00c7d
-    release: v0.2.0-rc.2
+    ref: f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5
+    release: v0.2.0
     path: deploy/helm/kata-device-plugin/Chart.yaml
     cache: kata-device-plugin/Chart.yaml
-    sha256: d9ada9d59b55484cf23c9d185672b4237d5db0a3684601e0c5b38471cf2ee34c
+    sha256: 8b87df7df0f0eed8df668c8499685768d6669a0878999a498b82f160fdc79ca2
   - id: device-plugin-values
     repository: kata-containers/kata-device-plugin
-    ref: 02f869a706207845cec4879a38924c9094b00c7d
-    release: v0.2.0-rc.2
+    ref: f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5
+    release: v0.2.0
     path: deploy/helm/kata-device-plugin/values.yaml
     cache: kata-device-plugin/values.yaml
-    sha256: 13655d528c6c1158715aa53007287db382c9bd90293be4da88030a68c54e42a7
+    sha256: 25bc9f2a9a9eea7c50a34f1df32d428771f247e186700a2895a364e514493694
   - id: provisioner-chart
     repository: kata-containers/kata-device-provisioner
     ref: 0429c4e117aa7dcd64c9267d5f083670180407f3
