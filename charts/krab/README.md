@@ -15,6 +15,10 @@ KRAB owns the shared NFD installation, so
 `kata-deploy.node-feature-discovery.enabled` and
 `kata-device-provisioner.node-feature-discovery.enabled` must remain `false`.
 
+The device plugin's default NVSwitch fabric admission policy requires Kubernetes
+1.30 or later. It restricts requests for `nvidia.com/nvswitch-fabric` to
+namespaces listed in `kata-device-plugin.fabricOwnerNamespaces`.
+
 Every dependency can be enabled or disabled independently. For example, use
 `--set kata-deploy.enabled=false` to manage the remaining components without
 installing Kata. Use `--set kata-device-plugin.enabled=false` to omit only the

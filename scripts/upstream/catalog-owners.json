@@ -32,7 +32,7 @@
   "vendors[].logo": "upstream/presentation.json",
   "vendors[].sourceUrl": "Generator contract",
   "vendors[].capabilities[].id": "Generator contract",
-  "vendors[].capabilities[].resourceName": "device-plugin-code",
+  "vendors[].capabilities[].resourceName": "device-plugin-index",
   "vendors[].capabilities[].modes[]": "provisioner profile values",
   "vendors[].hardwareFamilies[]": "upstream/compatibility.json",
   "vendors[].hardwareFamilies[].id": "upstream/compatibility.json",
@@ -76,9 +76,9 @@
   "vendors[].devicePlugin.values": "device-plugin-values",
   "vendors[].devicePlugin.values.**": "device-plugin-values and charts/krab/values.yaml nodeSelector policy",
   "vendors[].devicePlugin.sourceUrl": "device-plugin-chart",
-  "vendors[].workload.resourceName": "device-plugin-code",
-  "vendors[].workload.nvSwitchResourceName": "device-plugin-code",
+  "vendors[].workload.resourceName": "device-plugin-index",
+  "vendors[].workload.nvSwitchResourceName": "device-plugin-index",
   "vendors[].workload.resourceNaming": "device-plugin-values",
-  "vendors[].workload.sourceUrl": "device-plugin-code and kata-values",
+  "vendors[].workload.sourceUrl": "device-plugin-index and kata-values",
   "plannedArchitecture.charts.qgs.**": "qgs-chart"
 }

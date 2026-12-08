@@ -34,7 +34,10 @@ export async function loadInputs(root: string, cachePath: (id: string) => string
   const provisionerValues = parse(await readFile(cachePath('provisioner-values'), 'utf8'), { uniqueKeys: false })
   const devicePluginChart = await readYaml(cachePath('device-plugin-chart'))
   const provisionerReadme = await readFile(cachePath('provisioner-profiles'), 'utf8')
-  const pluginCode = await readFile(cachePath('device-plugin-code'), 'utf8')
+  const pluginIndex = JSON.parse(await readFile(cachePath('device-plugin-index'), 'utf8')) as {
+    schemaVersion: number
+    resourceNaming: { aliasResources: { name: string; unit: string }[] }
+  }
   const pluginValues = await readYaml(cachePath('device-plugin-values'))
   const kataChartReference = requireValue(
     kataProfileRaw.match(/helm install \S+ (oci:\/\/\S+)/)?.[1],
@@ -48,7 +51,7 @@ export async function loadInputs(root: string, cachePath: (id: string) => string
     qgsChart, kataChart, kataVersions, nfdChart, nfdValues, plannedArchitecture,
     krabChart, krabValues, krabSchema, kataValuesRaw, kataValues, kataShimSources,
     kataProfileRaw, kataProfile, provisionerChart, provisionerValues,
-    devicePluginChart, provisionerReadme, pluginCode, pluginValues,
+    devicePluginChart, provisionerReadme, pluginIndex, pluginValues,
     kataChartReference, provisionerNamespace,
   }
 }

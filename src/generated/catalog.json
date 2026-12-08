@@ -12,7 +12,7 @@
       },
       "devicePlugin": {
         "repository": "ghcr.io/kata-containers/kata-device-plugin",
-        "tag": "v0.2.0-rc.2"
+        "tag": "v0.2.0"
       }
     },
     "cluster": {
@@ -113,10 +113,10 @@
       },
       "devicePlugin": {
         "chartName": "kata-device-plugin",
-        "version": "0.2.0-rc.2",
-        "appVersion": "0.2.0-rc.2",
+        "version": "0.2.0",
+        "appVersion": "0.2.0",
         "required": false,
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
       },
       "provisioner": {
         "chartName": "kata-device-provisioner",
@@ -809,16 +809,16 @@
       "devicePlugin": {
         "chart": {
           "chartName": "kata-device-plugin",
-          "version": "0.2.0-rc.2",
-          "appVersion": "0.2.0-rc.2",
+          "version": "0.2.0",
+          "appVersion": "0.2.0",
           "required": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
         },
         "values": {
           "fullnameOverride": "",
           "image": {
             "repository": "ghcr.io/kata-containers/kata-device-plugin",
-            "tag": "v0.2.0-rc.2",
+            "tag": "v0.2.0",
             "pullPolicy": "IfNotPresent"
           },
           "nodeSelector": {
@@ -842,15 +842,18 @@
             }
           },
           "resourceNaming": "alias",
-          "logFilter": ""
+          "logFilter": "",
+          "fabricOwnerNamespaces": [
+            "kata-system"
+          ]
         },
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
       },
       "workload": {
         "resourceName": "nvidia.com/gpu",
-        "nvSwitchResourceName": "nvidia.com/nvswitch",
+        "nvSwitchResourceName": "nvidia.com/nvswitch-fabric",
         "resourceNaming": "alias",
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/src/vfio.rs"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/index.json"
       }
     },
     {
@@ -1702,16 +1705,16 @@
       "devicePlugin": {
         "chart": {
           "chartName": "kata-device-plugin",
-          "version": "0.2.0-rc.2",
-          "appVersion": "0.2.0-rc.2",
+          "version": "0.2.0",
+          "appVersion": "0.2.0",
           "required": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
         },
         "values": {
           "fullnameOverride": "",
           "image": {
             "repository": "ghcr.io/kata-containers/kata-device-plugin",
-            "tag": "v0.2.0-rc.2",
+            "tag": "v0.2.0",
             "pullPolicy": "IfNotPresent"
           },
           "nodeSelector": {
@@ -1735,15 +1738,18 @@
             }
           },
           "resourceNaming": "alias",
-          "logFilter": ""
+          "logFilter": "",
+          "fabricOwnerNamespaces": [
+            "kata-system"
+          ]
         },
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
       },
       "workload": {
         "resourceName": "nvidia.com/gpu",
-        "nvSwitchResourceName": "nvidia.com/nvswitch",
+        "nvSwitchResourceName": "nvidia.com/nvswitch-fabric",
         "resourceNaming": "alias",
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/src/vfio.rs"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/index.json"
       }
     },
     {
@@ -1871,13 +1877,13 @@
       "devicePlugin": {
         "chart": {
           "chartName": "kata-device-plugin",
-          "version": "0.2.0-rc.2",
-          "appVersion": "0.2.0-rc.2",
+          "version": "0.2.0",
+          "appVersion": "0.2.0",
           "required": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
         },
         "values": {},
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
       },
       "workload": {
         "resourceName": "",
@@ -2014,13 +2020,13 @@
       "devicePlugin": {
         "chart": {
           "chartName": "kata-device-plugin",
-          "version": "0.2.0-rc.2",
-          "appVersion": "0.2.0-rc.2",
+          "version": "0.2.0",
+          "appVersion": "0.2.0",
           "required": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
         },
         "values": {},
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
       },
       "workload": {
         "resourceName": "",
@@ -2154,13 +2160,13 @@
       "devicePlugin": {
         "chart": {
           "chartName": "kata-device-plugin",
-          "version": "0.2.0-rc.2",
-          "appVersion": "0.2.0-rc.2",
+          "version": "0.2.0",
+          "appVersion": "0.2.0",
           "required": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
         },
         "values": {},
-        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/02f869a706207845cec4879a38924c9094b00c7d/deploy/helm/kata-device-plugin/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/Chart.yaml"
       },
       "workload": {
         "resourceName": "",

@@ -47,7 +47,7 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[].displayName`, `.tagline`, `.description`, `.logo`, and vendor order | `upstream/presentation.json` | Editorial copy and branding. |
 | `vendors[].sourceUrl` | Generator contract | Link chosen for the vendor path from its pinned Kata source. |
 | `vendors[].capabilities[].id` | Generator contract | Capabilities exposed for each path. |
-| `vendors[].capabilities[].resourceName` | `device-plugin-code` | GPU resource name until the upstream resource index is released. |
+| `vendors[].capabilities[].resourceName` | `device-plugin-index` | GPU alias from the pinned resource index. |
 | `vendors[nvidia].capabilities[confidential-computing].modes[]` | Profile values files | `ccMode` values present in selected profiles. |
 | `vendors[].hardwareFamilies[].id`, `.displayName`, `.supportedArches[]`, `.availability`, `.availabilityReason`, `.modelAliases.*`, `.modes[].supportedCpuTeeIds[]` | `upstream/compatibility.json` | KRAB support decisions. Availability remains reviewed even when upstream adds a profile. |
 | `vendors[].hardwareFamilies[].upstreamName`, `.models[]`, `.modes[].label` | `provisioner-profiles` | Parsed from the pinned README until the upstream catalog is released. |
@@ -87,9 +87,9 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[nvidia,custom].devicePlugin.values.image.repository`, `.pullPolicy` | `device-plugin-values` | Image defaults from the pinned chart. |
 | `vendors[nvidia,custom].devicePlugin.values.image.tag` | `upstream/architecture.yaml` | KRAB's selected image tag. |
 | `vendors[].devicePlugin.sourceUrl` | `device-plugin-chart` entry in `sources.lock.yaml` | Pinned chart link. |
-| `vendors[nvidia,custom].workload.resourceName`, `.nvSwitchResourceName` | `device-plugin-code` | Parsed from pinned Rust source until the upstream resource index is released. |
+| `vendors[nvidia,custom].workload.resourceName`, `.nvSwitchResourceName` | `device-plugin-index` | GPU and fabric aliases from the pinned resource index. |
 | `vendors[nvidia,custom].workload.resourceNaming` | `device-plugin-values` | Pinned chart default. |
-| `vendors[].workload.sourceUrl` | `device-plugin-code` for NVIDIA/Custom; `kata-values` for CPU TEE paths | Pinned source link. CPU TEE workload fields are empty by KRAB policy. |
+| `vendors[].workload.sourceUrl` | `device-plugin-index` for NVIDIA/Custom; `kata-values` for CPU TEE paths | Pinned source link. CPU TEE workload fields are empty by KRAB policy. |
 
 The generator's profile, shim, and image rules are intentionally explicit. A
 new upstream field inside a copied values object inherits that object's owner;
