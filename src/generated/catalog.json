@@ -186,7 +186,7 @@
               "displayName": "Passthrough",
               "badge": null,
               "label": "`off`",
-              "description": "GBx00: Grace-Blackwell superchips bound for passthrough — GB200 and GB300,",
+              "description": "GBx00: Grace-Blackwell superchips bound for passthrough — GB200 and GB300, the Grace CPU and Blackwell GPU coherently attached over NVLink-C2C, not the HGX Bx00 baseboards.",
               "values": {
                 "ccMode": "off",
                 "nodeFeatureRule": {
@@ -403,7 +403,7 @@
               "displayName": "Passthrough",
               "badge": null,
               "label": "`off`",
-              "description": "PCIE-GPU: discrete cards bound for passthrough, confidential computing left",
+              "description": "PCIE-GPU: discrete cards bound for passthrough, confidential computing left off.",
               "values": {
                 "ccMode": "off",
                 "nodeFeatureRule": {
@@ -913,7 +913,7 @@
               "displayName": "Passthrough",
               "badge": null,
               "label": "`off`",
-              "description": "GBx00: Grace-Blackwell superchips bound for passthrough — GB200 and GB300,",
+              "description": "GBx00: Grace-Blackwell superchips bound for passthrough — GB200 and GB300, the Grace CPU and Blackwell GPU coherently attached over NVLink-C2C, not the HGX Bx00 baseboards.",
               "values": {
                 "ccMode": "off",
                 "nodeFeatureRule": {
@@ -1130,7 +1130,7 @@
               "displayName": "Passthrough",
               "badge": null,
               "label": "`off`",
-              "description": "PCIE-GPU: discrete cards bound for passthrough, confidential computing left",
+              "description": "PCIE-GPU: discrete cards bound for passthrough, confidential computing left off.",
               "values": {
                 "ccMode": "off",
                 "nodeFeatureRule": {
