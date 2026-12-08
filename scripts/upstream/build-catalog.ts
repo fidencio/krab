@@ -36,12 +36,8 @@ const resolveImage = <T extends ImageValues>(
   return { ...image, tag }
 }
 
-const firstComment = (content: string) =>
-  content
-    .split('\n')
-    .filter((line) => line.startsWith('#'))
-    .map((line) => line.replace(/^#\s?/, '').trim())
-    .find(Boolean) ?? ''
+const leadingComment = (content: string) =>
+  content.match(/^# (.+(?:\r?\n# [^\r\n]+)*)/)?.[1].replace(/\r?\n# /g, ' ') ?? ''
 
 export async function buildCatalog({ root, shouldFetch, sources, policies, inputs, release }: {
   root: string
@@ -726,7 +722,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
           modeText,
           ccMode,
           generation: familyId,
-          description: firstComment(raw),
+          description: leadingComment(raw),
           values,
           sourceId,
           sourceUrl: sourceLink(sourceId),
