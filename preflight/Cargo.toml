@@ -16,7 +16,7 @@ anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 sha2 = "0.11"
 # Shared PCI enumeration and capability tables; local checks never open BAR0 or mutate devices.
-pcilibs-rs = { git = "https://github.com/kata-containers/pcilibs-rs", rev = "f6831fa878ec315ab477ccb88fbf8ec6cbd4cdca", features = ["cc"] }
+pcilibs-rs = { version = "0.2.1", features = ["cc"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 rstest = "0.29"

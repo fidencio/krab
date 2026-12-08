@@ -4,6 +4,10 @@ All notable changes to KRAB are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Update the Linux preflight PCI inventory dependency to pcilibs-rs 0.2.1.
+
 ## [0.4.0] - 2026-11-18
 
 ### Changed
