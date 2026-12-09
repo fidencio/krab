@@ -1,5 +1,6 @@
 import { coreRequest, coreDefaults } from './core'
 import { parse, stringify } from 'yaml'
+import fabricDefaults from '../../charts/krab/fabric-defaults.json' with { type: 'json' }
 
 export type ModeCatalog = {
   id: string
@@ -9,6 +10,7 @@ export type ModeCatalog = {
   label: string
   description: string
   values: Record<string, unknown>
+  requiresFabricService: boolean
   profileName: string
   sourcePath: string
   sourceUrl: string
@@ -115,6 +117,7 @@ export type VendorCatalog = {
   workload: {
     resourceName: string
     nvSwitchResourceName: string
+    nvLinkPartitionResources: Array<{ gpuCount: number; resourceName: string }>
     resourceNaming: string
     sourceUrl: string
   }
@@ -311,6 +314,13 @@ export function resolveComponents(
 
 export type AdvancedConfiguration = {
   components: ComponentConfiguration
+  fabricService: {
+    enabled?: boolean
+    image: string
+    runtimeClassName: string
+    partitionLayout?: string
+    command?: string[]
+  } | null
   qgs: {
     mode: '' | 'Online' | 'Offline' | 'External'
     pcsApiKeySecretName: string
@@ -642,6 +652,21 @@ export function importValuesBundle(
       advanced.components[component as keyof ComponentConfiguration] = enabled
     }
   }
+  const fabricService = asRecord(root.fabricService)
+  if (root.fabricService) {
+    advanced.fabricService = {
+      ...(typeof fabricService.enabled === 'boolean' ? { enabled: fabricService.enabled } : {}),
+      image: fabricService.enabled === true && fabricService.image === fabricDefaults.image
+        ? ''
+        : String(fabricService.image ?? ''),
+      runtimeClassName: String(fabricService.runtimeClassName ?? ''),
+      ...(typeof fabricService.partitionLayout === 'string' &&
+        (fabricService.enabled !== true || fabricService.partitionLayout !== fabricDefaults.partitionLayout)
+        ? { partitionLayout: fabricService.partitionLayout }
+        : {}),
+      ...(Array.isArray(fabricService.command) ? { command: fabricService.command } : {}),
+    }
+  }
   const qgsValues = asRecord(root['intel-tdx-qgs'])
   const qgsMode = asRecord(qgsValues.tdxQuoteGenerationService).mode
   if (qgsMode === 'Online' || qgsMode === 'Offline' || qgsMode === 'External') {
@@ -796,12 +821,21 @@ export function importValuesBundle(
     },
     runtime,
     advanced,
-    deploymentName: deploymentNameFromFile(catalog, fileName, sourceVersion),
+    deploymentName: deploymentNameFromFile(catalog, fileName, sourceVersion) ||
+      (typeof fabricService.managedRuntimeClassName === 'string'
+        ? fabricService.managedRuntimeClassName.slice(0, -'-fabric'.length)
+        : ''),
     warnings,
   }
   const regenerated = parse(buildValuesBundle(
     catalog, vendor, selections, imported.cluster, runtime, advanced,
+    normalizeDeploymentName(imported.deploymentName, catalog.plannedArchitecture.charts.krab.releaseName),
   ))
+  // Older exports used empty strings to select Helm's defaults.
+  for (const field of ['image', 'runtimeClassName', 'partitionLayout']) {
+    if (fabricService[field] === '') delete fabricService[field]
+  }
+  if (fabricService.runtimeClassName) delete fabricService.managedRuntimeClassName
   const difference = compareImportedFields(root, regenerated)
   if (difference.missing.length > 0) {
     throw new Error(`KRAB cannot preserve these imported fields: ${difference.missing.slice(0, 5).join(', ')}${difference.missing.length > 5 ? '…' : ''}.`)

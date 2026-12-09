@@ -54,7 +54,8 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[].hardwareFamilies[].models[]` | `upstream/compatibility.json` or `provisioner-profiles` | Use reviewed model names where the profile README describes board variants. |
 | `vendors[].hardwareFamilies[].modes[].description`, `.values.*` | Each profile's locked values file | The description is its leading comment. Values omit `enabled` and include the reviewed architecture selector when specified in `upstream/compatibility.json`. |
 | `vendors[].hardwareFamilies[].modes[].profileName`, `.sourcePath`, `.sourceUrl` | Profile name and source ID in `upstream/compatibility.json`; locked source metadata | Identity and provenance for each selected profile. |
-| `vendors[].hardwareFamilies[].modes[].id` | Profile values file | String form of its `ccMode`. |
+| `vendors[].hardwareFamilies[].modes[].id` | Profile values file and compatibility policy | String form of its `ccMode`. |
+| `vendors[].hardwareFamilies[].modes[].requiresFabricService` | Generator contract | A profile transfers the bound fabric to the Service VM outside Protected PCIe mode. |
 | `vendors[].hardwareFamilies[].modes[].displayName`, `.badge`, and family `.defaultModeId` | Generator contract | Display labels derived from the selected profile's `ccMode`. |
 | `vendors[].hardwareFamilies[].evidenceUrls[]` | Evidence IDs in `upstream/compatibility.json` | Resolved through `sources.lock.yaml`. |
 | `vendors[].hardwareFamilies[].sourceUrl` | Generator contract | Locked profile README provenance. |
@@ -90,6 +91,7 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[nvidia,custom].devicePlugin.values.image.tag` | `upstream/architecture.yaml` | KRAB's selected image tag. |
 | `vendors[].devicePlugin.sourceUrl` | `device-plugin-chart` entry in `sources.lock.yaml` | Pinned chart link. |
 | `vendors[nvidia,custom].workload.resourceName`, `.nvSwitchResourceName` | `device-plugin-index` | GPU and fabric aliases from the pinned resource index. |
+| `vendors[].workload.nvLinkPartitionResources` | `device-plugin-fabric-contract` and generator | Workload request names for example widths 2, 4, and 8. Fabric Manager determines actual availability. |
 | `vendors[nvidia,custom].workload.resourceNaming` | `device-plugin-values` | Pinned chart default. |
 | `vendors[].workload.sourceUrl` | `device-plugin-index` for NVIDIA/Custom; `kata-values` for CPU TEE paths | Pinned source link. CPU TEE workload fields are empty by KRAB policy. |
 

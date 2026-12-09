@@ -52,6 +52,15 @@ for (const vendor of catalog.vendors) {
           advanced.erofsEnableFsverity = configured
           advanced.installErofsUtils = configured
           if (configured) advanced.components = { nfd: false, kataDeploy: true, devicePlugin: false, provisioner: false, qgs: true }
+          if (configured && selectedFamilies.some((family) => family.modes.some((mode) =>
+            mode.id === selection[family.id].modeId && mode.requiresFabricService))) {
+            advanced.fabricService = {
+              enabled: true,
+              image: 'registry.example.com/fmclient:match-guest',
+              runtimeClassName: 'kata-fabric-owner',
+              partitionLayout: '4,2,2',
+            }
+          }
           const expected = parse(buildValuesBundle(catalog, vendor, selection, cluster, runtime, advanced))
           const hardware = Object.fromEntries(Object.entries(selection).map(([id, choice]) => [id, { mode: choice.modeId, cpuTees: choice.cpuTeeIds }]))
           const input = stringify(buildCliConfiguration(vendor, selection, cluster, runtime, advanced))

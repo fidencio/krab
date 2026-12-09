@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package.json ./
 COPY core ./core
 COPY src/generated/catalog.json ./src/generated/catalog.json
-COPY charts/krab/values.schema.json ./charts/krab/values.schema.json
+COPY charts/krab/values.schema.json charts/krab/fabric-defaults.json ./charts/krab/
 COPY upstream/erofs-utils-image.lock.json ./upstream/erofs-utils-image.lock.json
 COPY scripts/build-core.py ./scripts/build-core.py
 RUN python3 scripts/build-core.py --toolchain "$(rustc --version | cut -d ' ' -f 2)"

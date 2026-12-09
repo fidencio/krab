@@ -392,9 +392,16 @@ pub fn normalize(config: &Config, catalog: &Value) -> Result<Config> {
         ),
         (
             "imageOverrides",
-            &["/advanced/images", "/advanced/erofsUtilsImage"][..],
+            &[
+                "/advanced/images",
+                "/advanced/erofsUtilsImage",
+                "/advanced/fabricService",
+            ][..],
         ),
-        ("components", &["/components"][..]),
+        (
+            "components",
+            &["/components", "/advanced/fabricService"][..],
+        ),
         ("helmOverrides", &["/valuesOverrides"][..]),
     ] {
         if !enabled(catalog, feature)

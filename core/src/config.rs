@@ -1,6 +1,9 @@
+use crate::advanced::FabricService;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+
+pub(crate) const NVIDIA_GPU_PASSTHROUGH: &str = "qemu-nvidia-gpu-runtime-rs";
 
 pub type Result<T> = std::result::Result<T, String>;
 
@@ -215,6 +218,16 @@ impl Config {
                 }
             }
         }
+        if self.components.kata_deploy == Some(false)
+            && self
+                .fabric_service(vendor)
+                .as_ref()
+                .is_some_and(FabricService::uses_default_runtime)
+        {
+            return Err(
+                "Set a Fabric Manager RuntimeClass when using an existing Kata installation".into(),
+            );
+        }
         let shims = self.shims(vendor)?;
         if self.components.kata_deploy.unwrap_or(true)
             && shims.is_empty()
@@ -274,6 +287,42 @@ impl Config {
         Ok(vendor)
     }
 
+    pub fn fabric_service(&self, vendor: &Value) -> Option<FabricService> {
+        let overrides = &self.advanced.fabric_service;
+        if let Some(service) = overrides
+            .as_ref()
+            .filter(|service| service.enabled.is_some())
+        {
+            return Some(service.clone());
+        }
+        let requires_fabric_service = self.hardware.iter().any(|(id, selection)| {
+            find(&vendor["hardwareFamilies"], id)
+                .and_then(|family| find(&family["modes"], &selection.mode))
+                .is_ok_and(|mode| mode["requiresFabricService"] == true)
+        });
+        (requires_fabric_service || overrides.is_some()).then(|| {
+            let mut service = overrides.clone().unwrap_or_default();
+            service.enabled = Some(requires_fabric_service);
+            service
+        })
+    }
+
+    pub(crate) fn uses_fabric_only_passthrough_shim(&self, vendor: &Value) -> bool {
+        self.components.kata_deploy.unwrap_or(true)
+            && self
+                .fabric_service(vendor)
+                .as_ref()
+                .is_some_and(FabricService::uses_default_runtime)
+            && !self
+                .hardware
+                .values()
+                .any(|selection| selection.mode == "off")
+            && !self
+                .runtimes
+                .iter()
+                .any(|runtime| runtime == NVIDIA_GPU_PASSTHROUGH)
+    }
+
     pub fn shims<'a>(&self, vendor: &'a Value) -> Result<Vec<&'a Value>> {
         let mut ids = self.runtimes.clone();
         for family in items(&vendor["hardwareFamilies"]) {
@@ -284,7 +333,7 @@ impl Config {
             if selection.mode == "off" {
                 let base = items(&vendor["runtime"]["shims"])
                     .iter()
-                    .find(|s| s["id"] == "qemu-nvidia-gpu-runtime-rs")
+                    .find(|s| s["id"] == NVIDIA_GPU_PASSTHROUGH)
                     .ok_or("No NVIDIA passthrough runtime available")?;
                 ids.push(text(&base["id"]).into());
             } else {
@@ -295,6 +344,9 @@ impl Config {
                     ids.push(text(&find(&vendor["runtime"]["cpuTees"], tee)?["shimId"]).into());
                 }
             }
+        }
+        if self.uses_fabric_only_passthrough_shim(vendor) {
+            ids.push(NVIDIA_GPU_PASSTHROUGH.into());
         }
         let mut result = Vec::new();
         for id in ids {

@@ -1,0 +1,51 @@
+FROM rust:1.99-slim AS build
+
+RUN apt-get update && apt-get install -y --no-install-recommends protobuf-compiler \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upstream fmclient with NVLink layout activation from kata-device-plugin #133.
+ADD --checksum=sha256:fedc7ef5f17d26e7d4c7fa10582e715336e76a90067cb51eb993cec64b867368 \
+    https://codeload.github.com/kata-containers/kata-device-plugin/tar.gz/bea6253f5862a665d2e9ecd3e5801de8d847d89a \
+    /tmp/plugin.tar.gz
+WORKDIR /build
+RUN tar -xzf /tmp/plugin.tar.gz --strip-components=1
+RUN cargo test --locked --release -p fmclient layout::tests && \
+    cargo build --locked --release -p fmclient
+
+FROM debian:13-slim AS sdk
+
+ARG TARGETARCH
+# Keep the Fabric Manager library release aligned with Kata's NVIDIA guest.
+ARG FM_PACKAGE_VERSION=615.71.09-2ubuntu1
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    case "$TARGETARCH" in \
+      amd64) repo=x86_64; libdir=x86_64-linux-gnu; \
+        checksum=e6f80984ef7b4709ce345af551edce5e21f87892c681f996b438a7bcca03fd5a ;; \
+      arm64) repo=sbsa; libdir=aarch64-linux-gnu; \
+        checksum=e14237336c9ccd363979b1e5d14828da679fbfb4152c84e6ac334d13b87401c9 ;; \
+      *) echo "Unsupported fmclient architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    url="https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/$repo"; \
+    curl -fsSL "$url/nvidia-fabricmanager_${FM_PACKAGE_VERSION}_$TARGETARCH.deb" -o /tmp/fm.deb; \
+    echo "$checksum  /tmp/fm.deb" | sha256sum -c -; \
+    dpkg-deb -x /tmp/fm.deb /tmp/sdk; \
+    install -Dm644 "/tmp/sdk/usr/lib/$libdir/libnvfm.so.1" /sdk/lib/libnvfm.so.1; \
+    install -Dm644 /tmp/sdk/usr/share/doc/nvidia-fabricmanager/copyright /sdk/LICENSE
+
+FROM registry.k8s.io/pause:3.10.2@sha256:f548e0e8e3dc1896ca956272154dde3314e8cc4fde0a57577ee9fa1c63f5baf4 AS hold
+FROM gcr.io/distroless/cc-debian13:nonroot
+
+LABEL org.opencontainers.image.source="https://github.com/kata-containers/krab"
+LABEL org.opencontainers.image.description="KRAB Fabric Manager client for Kata Service VMs"
+
+COPY --from=build /build/target/release/fmclient /usr/local/bin/fmclient
+COPY --from=build /build/LICENSE /usr/share/licenses/fmclient/LICENSE
+COPY --from=sdk /sdk/lib/libnvfm.so.1 /usr/local/lib/libnvfm.so.1
+COPY --from=sdk /sdk/LICENSE /usr/share/licenses/nvidia-fabricmanager/LICENSE
+COPY --from=hold /pause /pause
+ENV LD_LIBRARY_PATH=/usr/local/lib
+
+# Kubernetes executes fmclient through the startup hook and through exec.
+ENTRYPOINT ["/pause"]

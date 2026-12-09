@@ -43,6 +43,13 @@ test('generated catalog carries accurate upstream chart data', async () => {
   const nfdValues = await pinned('nfd-values')
   const devicePluginChart = await pinned('device-plugin-chart')
   const provisionerChart = await pinned('provisioner-chart')
+  const fmclientImage = await readFile(resolve(root, 'Dockerfile.fmclient'), 'utf8')
+  assert.match(fmclientImage, /^ADD --checksum=sha256:[0-9a-f]{64} /m)
+  assert.match(fmclientImage,
+    /https:\/\/codeload\.github\.com\/kata-containers\/kata-device-plugin\/tar\.gz\/[0-9a-f]{40} /)
+  const driverVersion = kataVersions.values.externals.nvidia.driver.version
+  const sdkVersion = fmclientImage.match(/^ARG FM_PACKAGE_VERSION=([^\n]+)/m)?.[1]
+  assert.equal(sdkVersion?.split('-')[0], driverVersion)
   const vendor = catalog.vendors.find(({ id }) => id === 'nvidia')!
   const local = catalog.vendors.find(({ id }) => id === 'custom')!
 
@@ -51,6 +58,12 @@ test('generated catalog carries accurate upstream chart data', async () => {
     ['nvidia', 'custom', 'amd', 'ibm', 'intel'],
   )
   assert.equal(vendor.displayName, 'NVIDIA')
+  assert.deepEqual(vendor.workload.nvLinkPartitionResources, [2, 4, 8].map((gpuCount) => ({
+    gpuCount,
+    resourceName: `nvidia.com/nvlink-${gpuCount}gpu`,
+  })))
+  assert.deepEqual(local.workload.nvLinkPartitionResources, vendor.workload.nvLinkPartitionResources)
+  assert.deepEqual(catalog.vendors.find(({ id }) => id === 'amd')!.workload.nvLinkPartitionResources, [])
   assert.deepEqual(
     vendor.runtime.shims.map(({ id }) => id),
     [
@@ -831,6 +844,7 @@ test('artifacts wrap upstream profiles in the KRAB parent chart', async () => {
     nvidiaDcgmEnabled: true,
   }, {
     ...createAdvancedConfiguration(),
+    fabricService: { enabled: false, image: '', runtimeClassName: '' },
     installErofsUtils: true,
     nodeSelector: [{ key: ' workload.example.com/kata ', value: ' true ' }],
     nodeAffinity: [
@@ -919,6 +933,7 @@ test('artifacts wrap upstream profiles in the KRAB parent chart', async () => {
     'true',
   )
   assert.equal(shims['qemu-nvidia-gpu'], undefined)
+  assert.equal(generatedValues.fabricService.enabled, false)
   assert.equal(shims['qemu-nvidia-gpu-runtime-rs'], undefined)
   assert.equal(shims['qemu-nvidia-gpu-snp-runtime-rs'], undefined)
   assert.equal(shims['qemu-nvidia-gpu-tdx-runtime-rs'].enabled, true)

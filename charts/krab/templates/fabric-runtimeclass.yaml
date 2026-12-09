@@ -1,0 +1,55 @@
+{{- if and (include "krab.fabricServiceEnabled" .) (not .Values.fabricService.runtimeClassName) }}
+{{- $name := include "krab.managedFabricRuntimeClassName" . }}
+{{- $kata := index .Values "kata-deploy" }}
+{{- $shim := "qemu-nvidia-gpu-runtime-rs" }}
+{{- if not (and $kata.enabled (dig "shims" $shim "enabled" false $kata)) }}
+{{- fail "Enable Kata's NVIDIA GPU passthrough shim or specify fabricService.runtimeClassName" }}
+{{- end }}
+{{- if semverCompare "<1.30.0-0" .Capabilities.KubeVersion.Version }}
+{{- fail "The generated fabric RuntimeClass requires Kubernetes 1.30 or later" }}
+{{- end }}
+{{- $suffix := dig "env" "multiInstallSuffix" "" $kata }}
+kind: RuntimeClass
+apiVersion: node.k8s.io/v1
+metadata:
+  name: {{ $name }}
+handler: kata-{{ $shim }}{{ if $suffix }}-{{ $suffix }}{{ end }}
+overhead:
+  podFixed:
+    {{- index (fromYaml (include "kata-deploy.runtimeClassConfigs" .)) $shim | toYaml | nindent 4 }}
+scheduling:
+  nodeSelector:
+    kubernetes.io/arch: amd64
+    katacontainers.io/kata-runtime: "true"
+    kata.feature.node.kubernetes.io/managed-fabric: "true"
+    {{ include "kata-deploy.instanceMarkerLabel" (dict "Values" $kata) }}: "true"
+---
+# This non-confidential handler can run on nodes with confidential GPUs.
+# Restrict the alias to the Service VM's infrastructure namespace.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ $name }}.{{ .Release.Namespace }}.krab
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: uses-fabric-runtime
+      expression: {{ printf "has(object.spec.runtimeClassName) && object.spec.runtimeClassName == %s" (toJson $name) | quote }}
+  validations:
+    - expression: {{ printf "request.namespace == %s" (toJson .Release.Namespace) | quote }}
+      message: The fabric RuntimeClass is reserved for the fabric owner namespace.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ $name }}.{{ .Release.Namespace }}.krab
+spec:
+  policyName: {{ $name }}.{{ .Release.Namespace }}.krab
+  validationActions: ["Deny"]
+{{- end }}

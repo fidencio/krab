@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test, { after } from 'node:test'
-import { parseAllDocuments } from 'yaml'
+import { parse, parseAllDocuments } from 'yaml'
 import catalogData from '../src/generated/catalog.json' with { type: 'json' }
 import {
   buildValuesBundle,
@@ -112,11 +112,171 @@ test('packaged KRAB defaults and precheck chart lint and render as unique YAML r
   helm('lint', '--strict', precheckChart)
   const krabArchive = packagedChart(chart)
   const precheckArchive = packagedChart(precheckChart)
-  renderCase('KRAB defaults', krabArchive)
+  const defaults = renderCase('KRAB defaults', krabArchive)
+  assert.ok(!defaults.some(({ metadata }) => metadata.name === 'krab-fabric'))
   const precheck = helm('template', 'krab-precheck', precheckArchive, '--namespace', 'krab-precheck')
   const resources = verifyManifests(precheck, 'precheck defaults')
   assert.equal(resources.filter((resource) => resource.kind === 'Job').length, 2)
   assert.ok(resources.some((resource) => resource.kind === 'ConfigMap'))
+})
+
+test('opt-in Fabric Manager Service VM claims one fabric and activates the default layout', () => {
+  const output = helm('template', 'krab', chart, '--namespace', 'kata-system',
+    '--set', 'fabricService.enabled=true',
+    '--set', 'kata-device-plugin.enabled=true',
+    '--set', 'fabricService.image=registry.example.com/fmclient:match-guest',
+    '--set', 'fabricService.runtimeClassName=kata-fabric-owner')
+  verifyManifests(output, 'fabric Service VM')
+  const daemonSet = parseAllDocuments(output).map((doc) => doc.toJS())
+    .find((manifest) => manifest?.kind === 'DaemonSet' && manifest.metadata.name === 'krab-fabric')
+  assert.ok(daemonSet)
+  assert.equal(daemonSet.metadata.namespace, 'kata-system')
+  assert.equal(daemonSet.spec.updateStrategy.type, 'OnDelete')
+  const pod = daemonSet.spec.template.spec
+  assert.equal(pod.runtimeClassName, 'kata-fabric-owner')
+  assert.equal(pod.automountServiceAccountToken, false)
+  assert.deepEqual(pod.nodeSelector, { 'kata.feature.node.kubernetes.io/managed-fabric': 'true' })
+  const plugin = parseAllDocuments(output).map((doc) => doc.toJS())
+    .find((manifest) => manifest?.kind === 'DaemonSet' &&
+      manifest.metadata.labels?.['app.kubernetes.io/name'] === 'kata-device-plugin')
+  assert.ok(plugin)
+  assert.deepEqual(pod.tolerations, plugin.spec.template.spec.tolerations)
+  assert.deepEqual(pod.tolerations, [{ operator: 'Exists', effect: 'NoSchedule' }])
+  const client = pod.containers[0]
+  assert.equal(client.image, 'registry.example.com/fmclient:match-guest')
+  assert.deepEqual(client.resources.requests, { cpu: '2', memory: '4Gi' })
+  assert.deepEqual(client.resources.limits, {
+    cpu: '2', memory: '4Gi', 'nvidia.com/nvswitch-fabric': 1,
+  })
+  assert.equal(client.command, undefined)
+  assert.deepEqual(client.lifecycle.postStart.exec.command, [
+    '/usr/local/bin/fmclient', '--publish', '--unit=partition', '--activate-layout', '8',
+  ])
+
+  const legacy = helm('template', 'krab', chart, '--namespace', 'kata-system',
+    '--show-only', 'templates/fabric-service.yaml',
+    '--set', 'fabricService.enabled=true',
+    '--set', 'fabricService.runtimeClassName=kata-fabric-owner',
+    '--set-string', 'fabricService.image=',
+    '--set-string', 'fabricService.partitionLayout=')
+  const legacyContainer = parseAllDocuments(legacy)[0].toJS().spec.template.spec.containers[0]
+  assert.equal(legacyContainer.image, 'ghcr.io/kata-containers/krab-fmclient:0.1.0-rc.1')
+  assert.deepEqual(legacyContainer.lifecycle.postStart.exec.command, client.lifecycle.postStart.exec.command)
+
+  const withCommand = helm('template', 'krab', chart, '--namespace', 'kata-system',
+    '--show-only', 'templates/fabric-service.yaml',
+    '--set', 'fabricService.enabled=true',
+    '--set', 'fabricService.image=registry.example.com/fmclient:match-guest',
+    '--set', 'fabricService.runtimeClassName=kata-fabric-owner',
+    '--set-string', 'fabricService.partitionLayout=4\\,2\\,2',
+    '--set-json', 'fabricService.command=["sleep","infinity"]',
+    '--set-json', 'kata-device-plugin.tolerations=[{"key":"dedicated","operator":"Exists"}]')
+  const override = parseAllDocuments(withCommand)[0].toJS()
+  const container = override.spec.template.spec.containers[0]
+  assert.deepEqual(override.spec.template.spec.tolerations, [{ key: 'dedicated', operator: 'Exists' }])
+  assert.deepEqual(container.command, ['sleep', 'infinity'])
+  assert.deepEqual(container.lifecycle.postStart.exec.command, [
+    '/usr/local/bin/fmclient', '--publish', '--unit=partition', '--activate-layout', '4,2,2',
+  ])
+})
+
+test('direct Helm installs default to the Service VM for shared-fabric profiles', () => {
+  const args = ['template', 'krab', chart, '--namespace', 'kata-system',
+    '--set', 'kata-device-provisioner.enabled=true',
+    '--set', 'kata-device-provisioner.profiles.gpu.enabled=true',
+    '--set', 'kata-device-provisioner.profiles.gpu.bindFabric=true',
+    '--set', 'kata-deploy.shims.qemu-nvidia-gpu-runtime-rs.enabled=true',
+    '--set-json', 'kata-deploy.shims.qemu-nvidia-gpu-runtime-rs.supportedArches=["amd64"]']
+  const hasService = (mode: string, ...overrides: string[]) => {
+    const output = helm(...args, '--set-string',
+      `kata-device-provisioner.profiles.gpu.ccMode=${mode}`, ...overrides)
+    return parseAllDocuments(output).some((doc) => {
+      const item = doc.toJS()
+      return item?.kind === 'DaemonSet' && item.metadata.name === 'krab-fabric'
+    })
+  }
+  assert.equal(hasService('off'), true)
+  assert.equal(hasService('off', '--set', 'fabricService.enabled=false'), false)
+  assert.equal(hasService('ppcie'), false)
+  for (const mode of ['off', 'on']) {
+    const path = join(temporaryDirectory, `fabric-bare-${mode}.yaml`)
+    writeFileSync(path, `kata-device-provisioner:\n  profiles:\n    gpu:\n      ccMode: ${mode}\n`)
+    const output = helm(...args, '--values', path)
+    const runtimeClass = parseAllDocuments(output).map((doc) => doc.toJS())
+      .find((item) => item?.kind === 'RuntimeClass' && item.metadata.name === 'krab-fabric')
+    assert.ok(runtimeClass)
+    assert.equal(runtimeClass.scheduling.nodeSelector['kata-deploy.katacontainers.io/default'], 'true')
+  }
+})
+
+test('Rubin CC deploys with the bundled fmclient image and restricted Service VM runtime', () => {
+  const vendor = catalog.vendors.find(({ id }) => id === 'nvidia')!
+  const scopedCatalog = { ...catalog, plannedArchitecture: { ...catalog.plannedArchitecture, namespace: 'gpu-system' } }
+  const advanced = createAdvancedConfiguration()
+  advanced.fabricService = {
+    enabled: true, image: '', runtimeClassName: '', partitionLayout: '1,1,1,1,1,1,1,1',
+  }
+  const values = buildValuesBundle(
+    scopedCatalog, vendor, { rubin: { enabled: true, modeId: 'on', cpuTeeIds: ['tdx'] } },
+    { distributionId: 'kubeadm', selinuxEnabled: false, architectures: ['amd64'] },
+    { selectedShimIds: [], runtimeHttpsProxy: '', runtimeNoProxy: '', nvidiaDcgmEnabled: false },
+    advanced, 'rubin',
+  )
+  assert.deepEqual(parse(values).fabricService, {
+    enabled: true,
+    image: 'ghcr.io/kata-containers/krab-fmclient:0.1.0-rc.1',
+    managedRuntimeClassName: 'rubin-fabric',
+    partitionLayout: '1,1,1,1,1,1,1,1',
+  })
+  const path = join(temporaryDirectory, 'rubin-service.yaml')
+  writeFileSync(path, values)
+  const output = helm('template', 'krab', chart, '--namespace', 'gpu-system',
+    '--values', path, '--set', 'kata-deploy.env.multiInstallSuffix=example')
+  verifyManifests(output, 'Rubin with generated fabric runtime')
+  assert.match(output, /--bind-fabric/)
+  const manifests = parseAllDocuments(output).map((doc) => doc.toJS())
+  const shim = manifests.find((item) => item?.metadata.name === 'kata-qemu-nvidia-gpu-runtime-rs-example')
+  const runtime = manifests.find((item) => item?.kind === 'RuntimeClass' &&
+    item.metadata.name === 'rubin-fabric')
+  assert.ok(shim)
+  assert.ok(runtime)
+  assert.equal(runtime.handler, shim.handler)
+  assert.deepEqual(runtime.overhead, shim.overhead)
+  assert.equal(runtime.scheduling.nodeSelector['kata-deploy.katacontainers.io/example'], 'true')
+  assert.equal(runtime.scheduling.nodeSelector['kata.feature.node.kubernetes.io/managed-fabric'], 'true')
+  assert.equal(runtime.scheduling.nodeSelector['nvidia.com/cc.ready.state'], undefined)
+  const daemonSet = manifests.find((item) => item?.kind === 'DaemonSet' && item.metadata.name === 'krab-fabric')
+  assert.ok(daemonSet)
+  assert.equal(daemonSet.spec.template.spec.runtimeClassName, runtime.metadata.name)
+  const override = helm('template', 'krab', chart, '--namespace', 'gpu-system',
+    '--values', path, '--set', 'fabricService.runtimeClassName=external-fabric')
+  const overridden = parseAllDocuments(override).map((doc) => doc.toJS())
+  assert.equal(overridden.some((item) => item?.kind === 'RuntimeClass' &&
+    item.metadata.name === 'rubin-fabric'), false)
+  assert.equal(overridden.find((item) => item?.kind === 'DaemonSet' &&
+    item.metadata.name === 'krab-fabric').spec.template.spec.runtimeClassName, 'external-fabric')
+
+  assert.deepEqual(daemonSet.spec.template.spec.containers[0].lifecycle.postStart.exec.command, [
+    '/usr/local/bin/fmclient', '--publish', '--unit=partition',
+    '--activate-layout', '1,1,1,1,1,1,1,1',
+  ])
+  assert.equal(daemonSet.spec.template.spec.containers[0].image,
+    'ghcr.io/kata-containers/krab-fmclient:0.1.0-rc.1')
+  const policy = manifests.find((item) => item?.kind === 'ValidatingAdmissionPolicy' &&
+    item.metadata.name === 'rubin-fabric.gpu-system.krab')
+  assert.ok(policy)
+  assert.match(policy.spec.matchConditions[0].expression, /rubin-fabric/)
+  assert.match(policy.spec.validations[0].expression, /request.namespace == "gpu-system"/)
+  const binding = manifests.find((item) => item?.kind === 'ValidatingAdmissionPolicyBinding' &&
+    item.metadata.name === policy.metadata.name)
+  assert.deepEqual(binding?.spec.validationActions, ['Deny'])
+  assert.equal(daemonSet.metadata.namespace, 'gpu-system')
+  const devicePluginBinding = manifests.find((item) => item?.kind === 'ValidatingAdmissionPolicyBinding' &&
+    item.metadata.name.endsWith('kata-device-plugin-fabric-owner'))
+  assert.ok(devicePluginBinding)
+  assert.deepEqual(devicePluginBinding.spec.matchResources.namespaceSelector.matchExpressions, [
+    { key: 'kubernetes.io/metadata.name', operator: 'NotIn', values: ['gpu-system'] },
+  ])
 })
 
 test('packaged KRAB chart renders each selectable runtime shim', async (t) => {
@@ -140,7 +300,9 @@ test('packaged KRAB chart renders each GPU family, mode, and CPU TEE', async (t)
           const caseName = `${vendor.id} ${family.id} ${mode.id} ${teeId ?? 'passthrough'}`
           const selections = { [family.id]: { enabled: true, modeId: mode.id, cpuTeeIds: teeId ? [teeId] : [] } }
           await t.test(caseName, () => {
-            renderCase(caseName, archive, generatedValues(vendor, selections))
+            const resources = renderCase(caseName, archive, generatedValues(vendor, selections))
+            assert.equal(resources.some((item) => item.kind === 'DaemonSet' &&
+              item.metadata.name === 'krab-fabric'), mode.requiresFabricService)
           })
         }
       }

@@ -1,0 +1,58 @@
+{{- if include "krab.fabricServiceEnabled" . }}
+{{- $name := printf "%s-fabric" .Release.Name }}
+{{- $managedRuntimeClass := include "krab.managedFabricRuntimeClassName" . }}
+{{- $runtimeClass := default $managedRuntimeClass .Values.fabricService.runtimeClassName }}
+{{- $defaults := .Files.Get "fabric-defaults.json" | mustFromJson }}
+{{- $image := default $defaults.image .Values.fabricService.image }}
+{{- $layout := default $defaults.partitionLayout .Values.fabricService.partitionLayout }}
+{{- $plugin := index .Values "kata-device-plugin" }}
+{{- $tolerations := dig "tolerations" (list (dict "operator" "Exists" "effect" "NoSchedule")) $plugin }}
+{{- $startup := list "/usr/local/bin/fmclient" "--publish" "--unit=partition" "--activate-layout" $layout }}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  # Replacing a fabric holder withdraws its published partition view.
+  updateStrategy:
+    type: OnDelete
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+    spec:
+      automountServiceAccountToken: false
+      runtimeClassName: {{ $runtimeClass | quote }}
+      nodeSelector:
+        kata.feature.node.kubernetes.io/managed-fabric: "true"
+      {{- with $tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: fmclient
+          image: {{ $image | quote }}
+          {{- with .Values.fabricService.command }}
+          command: {{ toJson . }}
+          {{- end }}
+          lifecycle:
+            postStart:
+              exec:
+                command: {{ toJson $startup }}
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+              nvidia.com/nvswitch-fabric: 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+{{- end }}

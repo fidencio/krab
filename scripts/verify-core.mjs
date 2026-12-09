@@ -10,7 +10,7 @@ function rustFiles(directory) {
 try {
   const files=[...rustFiles(resolve(root,'core/src')),...['core/Cargo.toml','core/Cargo.lock',
     'scripts/build-core.py','src/generated/catalog.json','charts/krab/values.schema.json',
-    'upstream/erofs-utils-image.lock.json'].map(p=>resolve(root,p))].sort()
+    'charts/krab/fabric-defaults.json','upstream/erofs-utils-image.lock.json'].map(p=>resolve(root,p))].sort()
   const digest=createHash('sha256')
   for(const path of files) digest.update(relative(root,path).split('\\').join('/')+'\0').update(readFileSync(path))
   const metadata=JSON.parse(readFileSync(resolve(root,'src/generated/core-build.json'),'utf8'))

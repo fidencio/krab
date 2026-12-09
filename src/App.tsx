@@ -23,6 +23,7 @@ import { CliGuide } from './CliGuide'
 import { Documentation } from './Documentation'
 import { IommufdSetupNote } from './IommufdSetupNote'
 import { erofsUtilsImage } from './lib/erofs-image'
+import fabricDefaults from '../charts/krab/fabric-defaults.json'
 import {
   buildCustomRuntimeClass,
   buildCliConfiguration,
@@ -507,6 +508,30 @@ function App() {
       family.availability === 'available' &&
       Boolean(selections[family.id]?.modeId),
   )
+  const hasFabricSelection = selectedVendor.hardwareFamilies.some((family) => {
+    const selection = selections[family.id]
+    return family.availability === 'available' && isFamilyEnabled(selection) &&
+      family.modes.some((mode) =>
+        mode.id === selection?.modeId && mode.requiresFabricService)
+  })
+  const fabricService = {
+    image: '',
+    runtimeClassName: '',
+    ...advanced.fabricService,
+    enabled: advanced.fabricService?.enabled ?? hasFabricSelection,
+  }
+  const canEditFabricService = feature('advanced') && feature('components') && feature('imageOverrides')
+  const updateFabricService = (changes: Partial<NonNullable<AdvancedConfiguration['fabricService']>>) => {
+    setAdvanced((current) => ({
+      ...current,
+      fabricService: {
+        image: '',
+        runtimeClassName: '',
+        ...current.fabricService,
+        ...changes,
+      },
+    }))
+  }
   const hasStandaloneRuntimeSelection = selectedVendor.runtime.shims.some(
     ({ id, userSelectable }) =>
       userSelectable && runtime.selectedShimIds.includes(id),
@@ -526,6 +551,7 @@ function App() {
       installedRuntimeClasses.map(({ id }) => id), advanced.customRuntimes)
     : []
   const requiresErofs =
+    (fabricService.enabled && !fabricService.runtimeClassName.trim()) ||
     selectedVendor.hardwareFamilies.some(
       (family) =>
         family.availability === 'available' &&
@@ -2652,6 +2678,95 @@ function App() {
                     </p>
                   )}
                 </section>
+
+                {(hasFabricSelection || fabricService.enabled) && (
+                  <section className="runtime-install-summary">
+                    <header>
+                      <div>
+                        <h2>NVLink fabric</h2>
+                        <p>
+                          {fabricService.enabled ? (
+                            <>
+                              Request one unit of an advertised partition under
+                              {' '}<code>resources.limits</code>. For one GPU, request
+                              {' '}<code>{selectedVendor.workload.resourceName}: 1</code>.
+                            </>
+                          ) : (
+                            <>
+                              GPUs are requested individually through
+                              {' '}<code>{selectedVendor.workload.resourceName}</code>.
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    </header>
+                    {hasFabricSelection && fabricService.enabled && (
+                      <div className="runtime-summary-grid">
+                        {selectedVendor.workload.nvLinkPartitionResources.map(({ gpuCount, resourceName }) => (
+                          <article key={resourceName}>
+                            <div className="runtime-summary-title">
+                              <span>{gpuCount} GPUs</span>
+                              <code>{resourceName}: 1</code>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                    {canEditFabricService && (
+                      <div className="advanced-group fabric-service-settings">
+                        <label className="selinux-toggle">
+                          <span className="toggle-copy">
+                            <strong>Deploy a Fabric Manager Service VM</strong>
+                            <small>Bind the NVSwitch fabric for shared NVLink partitions.</small>
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={fabricService.enabled}
+                            onChange={(event) => updateFabricService({ enabled: event.target.checked })}
+                          />
+                          <span className="toggle-track" aria-hidden="true"><span /></span>
+                        </label>
+                        {fabricService.enabled && (
+                          <div className="advanced-field-grid two-columns">
+                            <label className="fabric-layout-field">
+                              <span>NVLink layout per eight-GPU node</span>
+                              <select
+                                value={fabricService.partitionLayout || fabricDefaults.partitionLayout}
+                                onChange={(event) =>
+                                  updateFabricService({ partitionLayout: event.target.value })}
+                              >
+                                <option value="8">One 8-GPU partition</option>
+                                <option value="4,4">Two 4-GPU partitions</option>
+                                <option value="4,2,2">One 4-GPU and two 2-GPU partitions</option>
+                                <option value="2,2,2,2">Four 2-GPU partitions</option>
+                                <option value="1,1,1,1,1,1,1,1">
+                                  Eight 1-GPU partitions
+                                </option>
+                              </select>
+                            </label>
+                            <label>
+                              <span>fmclient image override</span>
+                              <input
+                                value={fabricService.image}
+                                placeholder={fabricDefaults.image}
+                                onChange={(event) => updateFabricService({ image: event.target.value })}
+                              />
+                            </label>
+                            <label>
+                              <span>Existing RuntimeClass override</span>
+                              <input
+                                value={fabricService.runtimeClassName}
+                                placeholder={`${effectiveDeploymentName}-fabric`}
+                                onChange={(event) =>
+                                  updateFabricService({ runtimeClassName: event.target.value })}
+                              />
+                            </label>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
 
                   <details className="architecture-details" hidden={!feature('components')} open>
                     <summary>

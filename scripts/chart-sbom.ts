@@ -186,6 +186,10 @@ export function chartSbom(
     addImagesFromValues(values, chart, id)
 
     if (chart.name === 'krab') {
+      const fabricDefaults = JSON.parse(readFileSync(join(root, 'fabric-defaults.json'), 'utf8')) as {
+        image: string
+      }
+      addImage(fabricDefaults.image, 'krab.fabricService (default Service VM image)', id)
       const lock = JSON.parse(readFileSync(resolve(
         dirname(fileURLToPath(import.meta.url)),
         '../upstream/erofs-utils-image.lock.json',

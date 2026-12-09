@@ -58,6 +58,7 @@
   "vendors[].hardwareFamilies[].modes[].supportedCpuTeeIds[]": "upstream/compatibility.json",
   "vendors[].hardwareFamilies[].modes[].displayName": "Generator contract",
   "vendors[].hardwareFamilies[].modes[].badge": "Generator contract",
+  "vendors[].hardwareFamilies[].modes[].requiresFabricService": "Generator contract",
   "vendors[].runtime.chart.version": "kata-chart",
   "vendors[].runtime.chart.appVersion": "kata-chart",
   "vendors[].runtime.chart.name": "kata-chart",
@@ -78,6 +79,9 @@
   "vendors[].devicePlugin.sourceUrl": "device-plugin-chart",
   "vendors[].workload.resourceName": "device-plugin-index",
   "vendors[].workload.nvSwitchResourceName": "device-plugin-index",
+  "vendors[].workload.nvLinkPartitionResources[]": "Generator contract",
+  "vendors[].workload.nvLinkPartitionResources[].gpuCount": "Generator contract",
+  "vendors[].workload.nvLinkPartitionResources[].resourceName": "device-plugin-fabric-contract",
   "vendors[].workload.resourceNaming": "device-plugin-values",
   "vendors[].workload.sourceUrl": "device-plugin-index and kata-values",
   "plannedArchitecture.charts.qgs.**": "qgs-chart"

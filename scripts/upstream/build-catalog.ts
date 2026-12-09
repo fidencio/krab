@@ -607,6 +607,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
       workload: {
         resourceName: '',
         nvSwitchResourceName: '',
+        nvLinkPartitionResources: [],
         resourceNaming: '',
         sourceUrl: sourceLink('kata-values'),
       },
@@ -666,6 +667,15 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
   }
   const gpuResource = aliasResource('gpu')
   const nvSwitchResource = aliasResource('fabric')
+  const fabricContract = await readFile(cachePath('device-plugin-fabric-contract'), 'utf8')
+  const partitionResourcePattern = requireValue(
+    fabricContract.match(/`([a-z0-9.-]+\/nvlink-\{k\}gpu)`/)?.[1],
+    'Unable to find the runtime NVLink partition resource naming pattern',
+  )
+  const nvLinkPartitionResources = [2, 4, 8].map((gpuCount) => ({
+    gpuCount,
+    resourceName: partitionResourcePattern.replace('{k}', String(gpuCount)),
+  }))
 
   const tableRows = provisionerReadme
     .split('\n')
@@ -791,6 +801,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
         label: profile.modeText,
         description: profile.description,
         values: profile.values,
+        requiresFabricService: profile.ccMode !== 'ppcie' && profile.values.bindFabric === true,
         profileName: profile.profileName,
         sourcePath: profile.sourcePath,
         sourceUrl: profile.sourceUrl,
@@ -859,6 +870,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
         workload: {
           resourceName: gpuResource,
           nvSwitchResourceName: nvSwitchResource,
+          nvLinkPartitionResources,
           resourceNaming: pluginValues.resourceNaming,
           sourceUrl: sourceLink('device-plugin-index'),
         },
@@ -928,6 +940,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
         workload: {
           resourceName: gpuResource,
           nvSwitchResourceName: nvSwitchResource,
+          nvLinkPartitionResources,
           resourceNaming: pluginValues.resourceNaming,
           sourceUrl: sourceLink('device-plugin-index'),
         },

@@ -2,10 +2,32 @@ name: Self-hosted website
 
 on:
   pull_request:
-    paths: ['Dockerfile.website', 'package*.json', 'core/**', 'src/**', 'public/**', 'examples/product-profiles/**', 'charts/krab/values.schema.json', 'upstream/erofs-utils-image.lock.json', 'scripts/build-core.py', '.github/workflows/website-container.yml']
+    paths:
+      - 'Dockerfile.website'
+      - 'package*.json'
+      - 'core/**'
+      - 'src/**'
+      - 'public/**'
+      - 'examples/product-profiles/**'
+      - 'charts/krab/values.schema.json'
+      - 'charts/krab/fabric-defaults.json'
+      - 'upstream/erofs-utils-image.lock.json'
+      - 'scripts/build-core.py'
+      - '.github/workflows/website-container.yml'
   push:
     branches: [main]
-    paths: ['Dockerfile.website', 'package*.json', 'core/**', 'src/**', 'public/**', 'examples/product-profiles/**', 'charts/krab/values.schema.json', 'upstream/erofs-utils-image.lock.json', 'scripts/build-core.py', '.github/workflows/website-container.yml']
+    paths:
+      - 'Dockerfile.website'
+      - 'package*.json'
+      - 'core/**'
+      - 'src/**'
+      - 'public/**'
+      - 'examples/product-profiles/**'
+      - 'charts/krab/values.schema.json'
+      - 'charts/krab/fabric-defaults.json'
+      - 'upstream/erofs-utils-image.lock.json'
+      - 'scripts/build-core.py'
+      - '.github/workflows/website-container.yml'
   workflow_dispatch:
 
 permissions:

@@ -144,6 +144,28 @@
         }
       }
     },
+    "fabricService": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": { "type": "string" },
+        "runtimeClassName": { "type": "string" },
+        "managedRuntimeClassName": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?-fabric$"
+        },
+        "partitionLayout": {
+          "type": "string",
+          "enum": ["", "8", "4,4", "4,2,2", "2,2,2,2", "1,1,1,1,1,1,1,1"],
+          "description": "Partition widths to activate on each eight-GPU node at startup. An empty value selects the default eight-GPU partition."
+        },
+        "command": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "intel-tdx-qgs": {
       "type": "object",
       "additionalProperties": true,
@@ -288,12 +310,8 @@
           "type": "boolean"
         },
         "ccMode": {
-          "type": "string",
-          "enum": [
-            "off",
-            "on",
-            "ppcie"
-          ]
+          "type": ["string", "boolean"],
+          "enum": ["off", "on", "ppcie", false, true]
         },
         "nodeSelector": {
           "type": "object",

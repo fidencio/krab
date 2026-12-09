@@ -200,6 +200,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": false,
               "profileName": "GBx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml"
@@ -256,6 +257,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Bx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml"
@@ -285,6 +287,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Bx00-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml"
@@ -343,6 +346,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Hx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml"
@@ -371,6 +375,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": false,
               "profileName": "HGX-Hx00-PPCIE",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml"
@@ -426,6 +431,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Rx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
@@ -456,6 +462,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Rx00-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
@@ -506,6 +513,7 @@
                   "parallelism": 10
                 }
               },
+              "requiresFabricService": false,
               "profileName": "PCIE-GPU",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml"
@@ -537,6 +545,7 @@
                   "parallelism": 10
                 }
               },
+              "requiresFabricService": false,
               "profileName": "PCIE-GPU-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml"
@@ -945,6 +954,20 @@
       "workload": {
         "resourceName": "nvidia.com/gpu",
         "nvSwitchResourceName": "nvidia.com/nvswitch-fabric",
+        "nvLinkPartitionResources": [
+          {
+            "gpuCount": 2,
+            "resourceName": "nvidia.com/nvlink-2gpu"
+          },
+          {
+            "gpuCount": 4,
+            "resourceName": "nvidia.com/nvlink-4gpu"
+          },
+          {
+            "gpuCount": 8,
+            "resourceName": "nvidia.com/nvlink-8gpu"
+          }
+        ],
         "resourceNaming": "alias",
         "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/index.json"
       }
@@ -1012,6 +1035,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": false,
               "profileName": "GBx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml"
@@ -1068,6 +1092,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Bx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml"
@@ -1097,6 +1122,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Bx00-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml"
@@ -1155,6 +1181,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Hx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml"
@@ -1183,6 +1210,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": false,
               "profileName": "HGX-Hx00-PPCIE",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml"
@@ -1238,6 +1266,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Rx00",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
@@ -1268,6 +1297,7 @@
                   "activeDeadlineSeconds": 3600
                 }
               },
+              "requiresFabricService": true,
               "profileName": "HGX-Rx00-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
@@ -1318,6 +1348,7 @@
                   "parallelism": 10
                 }
               },
+              "requiresFabricService": false,
               "profileName": "PCIE-GPU",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml"
@@ -1349,6 +1380,7 @@
                   "parallelism": 10
                 }
               },
+              "requiresFabricService": false,
               "profileName": "PCIE-GPU-CC",
               "sourcePath": "deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
               "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml"
@@ -1934,6 +1966,20 @@
       "workload": {
         "resourceName": "nvidia.com/gpu",
         "nvSwitchResourceName": "nvidia.com/nvswitch-fabric",
+        "nvLinkPartitionResources": [
+          {
+            "gpuCount": 2,
+            "resourceName": "nvidia.com/nvlink-2gpu"
+          },
+          {
+            "gpuCount": 4,
+            "resourceName": "nvidia.com/nvlink-4gpu"
+          },
+          {
+            "gpuCount": 8,
+            "resourceName": "nvidia.com/nvlink-8gpu"
+          }
+        ],
         "resourceNaming": "alias",
         "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/index.json"
       }
@@ -2074,6 +2120,7 @@
       "workload": {
         "resourceName": "",
         "nvSwitchResourceName": "",
+        "nvLinkPartitionResources": [],
         "resourceNaming": "",
         "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
@@ -2217,6 +2264,7 @@
       "workload": {
         "resourceName": "",
         "nvSwitchResourceName": "",
+        "nvLinkPartitionResources": [],
         "resourceNaming": "",
         "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
@@ -2357,6 +2405,7 @@
       "workload": {
         "resourceName": "",
         "nvSwitchResourceName": "",
+        "nvLinkPartitionResources": [],
         "resourceNaming": "",
         "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }

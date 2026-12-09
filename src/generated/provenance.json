@@ -127,6 +127,16 @@
       "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/deploy/helm/kata-device-plugin/values.yaml"
     },
     {
+      "id": "device-plugin-fabric-contract",
+      "repository": "kata-containers/kata-device-plugin",
+      "ref": "f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5",
+      "release": "v0.2.0",
+      "draft": false,
+      "path": "ARCHITECTURE.md",
+      "sha256": "7114dd0bd562b9cf854ce8e605f392f308997fc71658fb53125dd84ee07a8a16",
+      "sourceUrl": "https://github.com/kata-containers/kata-device-plugin/blob/f923a9a8533cd0bcd1c3ec6d1c81acb3e87c03d5/ARCHITECTURE.md"
+    },
+    {
       "id": "provisioner-chart",
       "repository": "kata-containers/kata-device-provisioner",
       "ref": "a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc",
