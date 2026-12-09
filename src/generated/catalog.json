@@ -153,8 +153,8 @@
           "id": "confidential-computing",
           "modes": [
             "off",
-            "ppcie",
-            "on"
+            "on",
+            "ppcie"
           ]
         }
       ],
@@ -378,6 +378,91 @@
           ],
           "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
+        },
+        {
+          "id": "rubin",
+          "displayName": "NVIDIA HGX Rx00",
+          "upstreamName": "HGX Rx00",
+          "models": [
+            "Rubin"
+          ],
+          "modelAliases": {
+            "Rubin": [
+              "GR100",
+              "GR102"
+            ]
+          },
+          "supportedArches": [
+            "amd64"
+          ],
+          "availability": "available",
+          "availabilityReason": null,
+          "evidenceUrls": [
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
+            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+          ],
+          "defaultModeId": "off",
+          "modes": [
+            {
+              "id": "off",
+              "supportedCpuTeeIds": [],
+              "displayName": "Passthrough",
+              "badge": null,
+              "label": "`off`",
+              "description": "HGX Rx00: Rubin SXM boards bound for passthrough, confidential computing left off.",
+              "values": {
+                "bindFabric": true,
+                "ccMode": "off",
+                "nodeFeatureRule": {
+                  "enabled": true
+                },
+                "nodeSelector": {
+                  "kata.feature.node.kubernetes.io/nvidia-rubin": "true",
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true",
+                  "kubernetes.io/arch": "amd64"
+                },
+                "job": {
+                  "parallelism": 2,
+                  "activeDeadlineSeconds": 3600
+                }
+              },
+              "profileName": "HGX-Rx00",
+              "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
+            },
+            {
+              "id": "on",
+              "supportedCpuTeeIds": [
+                "snp",
+                "tdx"
+              ],
+              "displayName": "Confidential computing",
+              "badge": "ON",
+              "label": "`on`",
+              "description": "Enable GPU confidential computing and bind the NVSwitch fabric for a Service VM.",
+              "values": {
+                "bindFabric": true,
+                "ccMode": "on",
+                "nodeFeatureRule": {
+                  "enabled": true
+                },
+                "nodeSelector": {
+                  "kata.feature.node.kubernetes.io/nvidia-rubin": "true",
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true",
+                  "kubernetes.io/arch": "amd64"
+                },
+                "job": {
+                  "parallelism": 2,
+                  "activeDeadlineSeconds": 3600
+                }
+              },
+              "profileName": "HGX-Rx00-CC",
+              "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
+            }
+          ],
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "experimental": false
         },
         {
           "id": "pcie-gpu",
@@ -1105,6 +1190,91 @@
           ],
           "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
           "experimental": true
+        },
+        {
+          "id": "rubin",
+          "displayName": "NVIDIA HGX Rx00",
+          "upstreamName": "HGX Rx00",
+          "models": [
+            "Rubin"
+          ],
+          "modelAliases": {
+            "Rubin": [
+              "GR100",
+              "GR102"
+            ]
+          },
+          "supportedArches": [
+            "amd64"
+          ],
+          "availability": "available",
+          "availabilityReason": null,
+          "evidenceUrls": [
+            "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
+            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+          ],
+          "defaultModeId": "off",
+          "modes": [
+            {
+              "id": "off",
+              "supportedCpuTeeIds": [],
+              "displayName": "Passthrough",
+              "badge": null,
+              "label": "`off`",
+              "description": "HGX Rx00: Rubin SXM boards bound for passthrough, confidential computing left off.",
+              "values": {
+                "bindFabric": true,
+                "ccMode": "off",
+                "nodeFeatureRule": {
+                  "enabled": true
+                },
+                "nodeSelector": {
+                  "kata.feature.node.kubernetes.io/nvidia-rubin": "true",
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true",
+                  "kubernetes.io/arch": "amd64"
+                },
+                "job": {
+                  "parallelism": 2,
+                  "activeDeadlineSeconds": 3600
+                }
+              },
+              "profileName": "HGX-Rx00",
+              "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
+            },
+            {
+              "id": "on",
+              "supportedCpuTeeIds": [
+                "snp",
+                "tdx"
+              ],
+              "displayName": "Confidential computing",
+              "badge": "ON",
+              "label": "`on`",
+              "description": "Enable GPU confidential computing and bind the NVSwitch fabric for a Service VM.",
+              "values": {
+                "bindFabric": true,
+                "ccMode": "on",
+                "nodeFeatureRule": {
+                  "enabled": true
+                },
+                "nodeSelector": {
+                  "kata.feature.node.kubernetes.io/nvidia-rubin": "true",
+                  "kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate": "true",
+                  "kubernetes.io/arch": "amd64"
+                },
+                "job": {
+                  "parallelism": 2,
+                  "activeDeadlineSeconds": 3600
+                }
+              },
+              "profileName": "HGX-Rx00-CC",
+              "sourcePath": "deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
+              "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml"
+            }
+          ],
+          "sourceUrl": "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/README.md",
+          "experimental": false
         },
         {
           "id": "pcie-gpu",

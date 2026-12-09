@@ -70,7 +70,7 @@ test('generated catalog carries accurate upstream chart data', async () => {
   assert.equal(vendorCpuRuntime.snapshotter, 'erofs')
   assert.equal(local.displayName, 'Custom')
   assert.equal(local.logo, 'custom.svg')
-  assert.equal(local.hardwareFamilies.length, 4)
+  assert.deepEqual(local.hardwareFamilies, vendor.hardwareFamilies)
   assert.deepEqual(
     local.runtime.shims.map(({ id }) => id),
     [
@@ -194,7 +194,7 @@ test('generated catalog carries accurate upstream chart data', async () => {
   )
   assert.deepEqual(
     vendor.hardwareFamilies.map(({ id }) => id),
-    ['grace-blackwell', 'blackwell', 'hopper', 'pcie-gpu'],
+    ['grace-blackwell', 'blackwell', 'hopper', 'rubin', 'pcie-gpu'],
   )
   const graceBlackwell = vendor.hardwareFamilies.find(
     ({ id }) => id === 'grace-blackwell',
@@ -207,13 +207,13 @@ test('generated catalog carries accurate upstream chart data', async () => {
   )
   assert.deepEqual(
     vendor.hardwareFamilies.map(({ modes }) => modes.map(({ id }) => id)),
-    [['off'], ['off', 'on'], ['off', 'ppcie'], ['off', 'on']],
+    [['off'], ['off', 'on'], ['off', 'ppcie'], ['off', 'on'], ['off', 'on']],
   )
   assert.deepEqual(
     vendor.hardwareFamilies.map(({ modes }) =>
       modes.map(({ supportedCpuTeeIds }) => supportedCpuTeeIds),
     ),
-    [[[]], [[], ['snp', 'tdx']], [[], ['tdx']], [[], ['snp', 'tdx']]],
+    [[[]], [[], ['snp', 'tdx']], [[], ['tdx']], [[], ['snp', 'tdx']], [[], ['snp', 'tdx']]],
   )
   assert.ok(vendor.runtime.shims.every(({ id }) => id.endsWith('-runtime-rs')))
   assert.deepEqual(

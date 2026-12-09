@@ -140,6 +140,13 @@ sources:
     path: deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml
     cache: kata-device-provisioner/HGX-Bx00-CC.values.yaml
     sha256: 019615b180b0517121391d068bb7af4bda9aa0b38166fe06d9d1dd20bca0523d
+  - id: rubin-passthrough
+    repository: kata-containers/kata-device-provisioner
+    ref: a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc
+    release: v0.1.0
+    path: deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml
+    cache: kata-device-provisioner/HGX-Rx00.values.yaml
+    sha256: d9f4ab4ab432d09fa7963ef9bf50ca40931070b18b9cba96c14c4677827e28ab
   - id: pcie-gpu-passthrough
     repository: kata-containers/kata-device-provisioner
     ref: a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc

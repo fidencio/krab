@@ -26,6 +26,7 @@ const nvidia = explorer.vendors.find(({ id }) => id === 'nvidia')!
 const inventory: Record<string, { architecture: string; chip: string }> = {
   blackwell: { architecture: 'amd64', chip: 'B200 SXM' },
   hopper: { architecture: 'amd64', chip: 'H100 SXM5 80GB' },
+  rubin: { architecture: 'amd64', chip: 'GR100' },
   'pcie-gpu': { architecture: 'amd64', chip: 'NVIDIA RTX 6000 Ada' },
 }
 
@@ -78,7 +79,21 @@ test('each supported GPU family, mode, and CPU TEE generates an importable profi
         const profiles = generated['kata-device-provisioner'].profiles
         assert.equal(Object.keys(profiles).length, 1, `${family.id}: ${mode.id} ${tee ?? ''}`)
         assert.ok(Object.keys(profiles)[0].startsWith(mode.profileName))
-        const profile = Object.values(profiles)[0] as { ccMode: string; enabled: boolean }
+        const profile = Object.values(profiles)[0] as {
+          ccMode: string
+          enabled: boolean
+          nodeSelector?: Record<string, string>
+        }
+        if (family.id === 'rubin') {
+          assert.equal(profile.nodeSelector?.['kata.feature.node.kubernetes.io/nvidia-rubin'], 'true')
+          assert.equal(profile.nodeSelector?.['kata.feature.node.kubernetes.io/nvidia-managed-fabric-candidate'], 'true')
+          assert.equal(profile.nodeSelector?.['kubernetes.io/arch'], 'amd64')
+          if (tee) {
+            assert.equal(profile.nodeSelector?.[
+              tee === 'snp' ? 'amd.feature.node.kubernetes.io/snp' : 'intel.feature.node.kubernetes.io/tdx'
+            ], 'true')
+          }
+        }
         assert.equal(profile.ccMode, mode.id)
         assert.equal(profile.enabled, true)
         const imported = importValuesBundle(explorer, values)

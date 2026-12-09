@@ -41,6 +41,25 @@
         "HGX-Hx00-PPCIE": { "sourceId": "hopper-confidential", "mode": "ppcie", "cpuTees": ["tdx"] }
       }
     },
+    "rubin": {
+      "displayName": "NVIDIA HGX Rx00",
+      "models": ["Rubin"],
+      "experimental": false,
+      "provisionerArchitecture": "amd64",
+      "supportedArches": ["amd64"],
+      "availability": "available",
+      "availabilityReason": null,
+      "evidence": ["rubin-passthrough", "kata-nvidia-profile"],
+      "profiles": {
+        "HGX-Rx00": { "sourceId": "rubin-passthrough", "mode": "off", "cpuTees": [] },
+        "HGX-Rx00-CC": {
+          "sourceId": "rubin-passthrough",
+          "baseProfile": "HGX-Rx00",
+          "mode": "on",
+          "cpuTees": ["snp", "tdx"]
+        }
+      }
+    },
     "pcie-gpu": {
       "displayName": "NVIDIA PCIe GPUs",
       "supportedArches": ["amd64"],
@@ -55,6 +74,7 @@
   },
   "modelAliases": {
     "H100": ["H100 SXM5 80GB"],
-    "B200": ["B200 SXM"]
+    "B200": ["B200 SXM"],
+    "Rubin": ["GR100", "GR102"]
   }
 }
