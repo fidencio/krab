@@ -18,10 +18,11 @@ gh api "repos/${repo}/releases" --paginate \
 
 while IFS=$'\t' read -r tag prerelease; do
   [[ -n "${tag}" ]] || continue
+  tag_pattern='^chart-v([0-9]+\.[0-9]+\.[0-9]+)$'
   if [[ "${prerelease}" == "true" ]]; then
-    continue
+    tag_pattern='^chart-v([0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)$'
   fi
-  if [[ ! "${tag}" =~ ^chart-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  if [[ ! "${tag}" =~ ${tag_pattern} ]]; then
     echo "::error::Published KRAB release has an invalid tag: ${tag}" >&2
     exit 1
   fi
@@ -49,18 +50,39 @@ while IFS=$'\t' read -r tag prerelease; do
     echo "::error::${asset} has no index.html" >&2
     exit 1
   fi
-  cp "${destination}/index.html" "${downloads}/root-index-${version}.html"
-  node "${script_dir}/inject-release-notice.mjs" "${destination}/index.html" "${version}"
-  printf '%s\t%s\t%s\n' "${version}" "${tag}" "./${version}/index.html" >> "${manifest_rows}"
+  if [[ "${prerelease}" == "false" ]]; then
+    cp "${destination}/index.html" "${downloads}/root-index-${version}.html"
+    node "${script_dir}/inject-release-notice.mjs" "${destination}/index.html" "${version}"
+  fi
+  printf '%s\t%s\t%s\t%s\n' \
+    "${version}" "${tag}" "./${version}/index.html" "${prerelease}" >> "${manifest_rows}"
 done < "${releases}"
 
-jq -R -s \
-  '{schemaVersion: 1, releases: (split("\n") | map(select(length > 0) | split("\t") | {version: .[0], tag: .[1], path: .[2]}) | sort_by(.version | split(".") | map(tonumber)) | reverse)} | .currentVersion = (.releases[0].version // null)' \
-  "${manifest_rows}" > "${site}/releases/manifest.json"
+jq -R -s '
+  def version_key:
+    [(.version | split("-")[0] | split(".") | map(tonumber)),
+     (.prerelease | not),
+     (.version | sub("^[^-]+-?"; "") | split(".") |
+      map(if test("^[0-9]+$") then [0, tonumber] else [1, .] end))];
+  {schemaVersion: 1, releases: (
+    split("\n") | map(select(length > 0) | split("\t") |
+      {version: .[0], tag: .[1], path: .[2], prerelease: (.[3] == "true")}) |
+    sort_by(version_key) | reverse
+  )} |
+  .currentVersion = ([.releases[] | select(.prerelease | not)][0].version // null)
+' "${manifest_rows}" > "${site}/releases/manifest.json"
 
 latest_version="$(jq -r '.currentVersion // empty' "${site}/releases/manifest.json")"
 if [[ -n "${latest_version}" ]]; then
   cp "${downloads}/root-index-${latest_version}.html" "${site}/index.html"
 else
-  cp "${site}/dev/index.html" "${site}/index.html"
+  cat > "${site}/index.html" <<'HTML'
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Kata Reference Architecture Builder</title>
+<h1>Kata Reference Architecture Builder</h1>
+<p>No stable release is available.</p>
+<p><a href="./dev/">Open Next</a></p>
+HTML
 fi

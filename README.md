@@ -462,9 +462,10 @@ started from an older `main` commit stops before publication. Publication is
 refused while any pinned upstream OCI dependency is unavailable.
 
 The home page uses the newest published stable release's builder and chart
-contract. Its version menu links to older stable releases and to Next,
-which builds from `main` at `/dev/`. Prereleases are omitted from the stable
-release list.
+contract. The version menu links to stable releases, published prereleases,
+and Next, which builds from `main` at `/dev/`. Each published prerelease
+has a direct URL at `/releases/<version>/` under the site root and is marked
+as a prerelease on GitHub.
 
 The release also includes SPDX SBOMs for both packaged charts and for each
 published pre-flight image architecture (`amd64`, `arm64`, `ppc64le`, and

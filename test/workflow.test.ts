@@ -30,6 +30,16 @@ test('Pages serves the newest published stable release and main as Next', async 
   assert.match(source, /bash scripts\/comment-pr-previews\.sh/)
 })
 
+test('chart releases refresh Pages and publish prereleases without marking them latest', async () => {
+  const { workflow } = await readWorkflow('release-chart')
+  const steps = workflow.jobs.release.steps
+  const publish = steps.find((step: { name?: string }) => step.name === 'Publish GitHub release')
+  const refresh = steps.find((step: { name?: string }) => step.name === 'Refresh Pages after publishing')
+  assert.match(publish.run, /release_type_flags=\(--prerelease --latest=false\)/)
+  assert.match(publish.run, /published_prerelease.*IS_PRERELEASE/)
+  assert.equal(refresh.run, 'gh workflow run pages.yml --ref main --repo "${GITHUB_REPOSITORY}"')
+})
+
 test('PR previews are validated before they become Pages artifacts', async () => {
   const { source, workflow } = await readWorkflow('pr-preview')
 
