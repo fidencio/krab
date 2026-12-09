@@ -807,10 +807,14 @@ jobs:
 
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             release_info="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" \
-              --jq '[.draft, .target_commitish] | @tsv')"
-            IFS=$'\t' read -r is_draft release_sha <<<"${release_info}"
+              --jq '[.draft, .prerelease, .target_commitish] | @tsv')"
+            IFS=$'\t' read -r is_draft published_prerelease release_sha <<<"${release_info}"
             if [[ "${is_draft}" == "true" ]]; then
               echo "::error::Release ${RELEASE_TAG} is still a draft; resolve it before rerunning"
+              exit 1
+            fi
+            if [[ "${published_prerelease}" != "${IS_PRERELEASE}" ]]; then
+              echo "::error::Release ${RELEASE_TAG} has the wrong prerelease status"
               exit 1
             fi
             if [[ "${release_sha}" != "${GITHUB_SHA}" ]]; then
@@ -842,7 +846,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: |
-          if [[ "${IS_PRERELEASE}" == "false" ]]; then
-            gh workflow run pages.yml --ref main --repo "${GITHUB_REPOSITORY}"
-          fi
+        run: gh workflow run pages.yml --ref main --repo "${GITHUB_REPOSITORY}"
