@@ -129,6 +129,23 @@ test('precheck model choices follow profiles, including pending families', () =>
     ['H100', 'H200', 'B200'])
 })
 
+test('Rubin precheck matches reported chip names and offers AMD64 passthrough', () => {
+  const vendor = catalog.vendors.find(({ id }) => id === 'nvidia') as VendorCatalog
+  const rubin = vendor.hardwareFamilies.find(({ id }) => id === 'rubin')!
+  assert.equal(rubin.availability, 'available')
+  assert.equal(rubin.experimental, false)
+  assert.equal(rubin.modes.find(({ id }) => id === 'on')?.displayName, 'Confidential computing')
+  assert.deepEqual(rubin.modes.map(({ id }) => id), ['off', 'on'])
+  assert.match(rubin.modes[0].description, /confidential computing left off/)
+  for (const chip of ['GR100', 'GR102']) {
+    const node = report()
+    node.gpus.devices = [{ name: 'NVIDIA GPU', pciBusId: '0000:01:00.0', chip }]
+    assert.equal(unavailableModeForChecks(rubin.modes[0], rubin, [node], ['gpu'], ['Rubin']), null)
+    node.node.architecture = 'arm64'
+    assert.match(unavailableFamilyForChecks(rubin, [node], ['gpu'], ['Rubin'])!, /architecture/)
+  }
+})
+
 test('EROFS is confirmed only when every checked node has it', () => {
   const first = report()
   const second = report()

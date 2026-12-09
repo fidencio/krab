@@ -16,11 +16,19 @@ export type Compatibility = {
   teeSelectorEvidence: Record<string, string>
   families: Record<string, {
     displayName: string
+    models?: string[]
+    provisionerArchitecture?: string
     supportedArches: string[]
     availability: 'available' | 'pending'
     availabilityReason: string | null
+    experimental?: boolean
     evidence: string[]
-    profiles: Record<string, { sourceId: string; mode: string; cpuTees: string[] }>
+    profiles: Record<string, {
+      sourceId: string
+      baseProfile?: string
+      mode: string
+      cpuTees: string[]
+    }>
   }>
   modelAliases: Record<string, string[]>
 }

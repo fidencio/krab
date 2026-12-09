@@ -50,13 +50,15 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[].capabilities[].resourceName` | `device-plugin-index` | GPU alias from the pinned resource index. |
 | `vendors[nvidia].capabilities[confidential-computing].modes[]` | Profile values files | `ccMode` values present in selected profiles. |
 | `vendors[].hardwareFamilies[].id`, `.displayName`, `.supportedArches[]`, `.availability`, `.availabilityReason`, `.modelAliases.*`, `.modes[].supportedCpuTeeIds[]` | `upstream/compatibility.json` | KRAB support decisions. Availability remains reviewed even when upstream adds a profile. |
-| `vendors[].hardwareFamilies[].upstreamName`, `.models[]`, `.modes[].label` | `provisioner-profiles` | Parsed from the pinned README until the upstream catalog is released. |
-| `vendors[].hardwareFamilies[].modes[].description`, `.values.*` | Each profile's locked values file | The description is its leading comment; values omit `enabled`. |
+| `vendors[].hardwareFamilies[].upstreamName`, `.modes[].label` | `provisioner-profiles` | Parsed from the pinned profile README. |
+| `vendors[].hardwareFamilies[].models[]` | `upstream/compatibility.json` or `provisioner-profiles` | Use reviewed model names where the profile README describes board variants. |
+| `vendors[].hardwareFamilies[].modes[].description`, `.values.*` | Each profile's locked values file | The description is its leading comment. Values omit `enabled` and include the reviewed architecture selector when specified in `upstream/compatibility.json`. |
 | `vendors[].hardwareFamilies[].modes[].profileName`, `.sourcePath`, `.sourceUrl` | Profile name and source ID in `upstream/compatibility.json`; locked source metadata | Identity and provenance for each selected profile. |
 | `vendors[].hardwareFamilies[].modes[].id` | Profile values file | String form of its `ccMode`. |
 | `vendors[].hardwareFamilies[].modes[].displayName`, `.badge`, and family `.defaultModeId` | Generator contract | Display labels derived from the selected profile's `ccMode`. |
 | `vendors[].hardwareFamilies[].evidenceUrls[]` | Evidence IDs in `upstream/compatibility.json` | Resolved through `sources.lock.yaml`. |
-| `vendors[].hardwareFamilies[].sourceUrl`, `.experimental` | Generator contract | README provenance and experimental flag. |
+| `vendors[].hardwareFamilies[].sourceUrl` | Generator contract | Locked profile README provenance. |
+| `vendors[].hardwareFamilies[].experimental` | `upstream/compatibility.json` or generator default | Reviewed hardware status. |
 | `vendors[].runtime.chart.name`, `.version`, `.appVersion` | `kata-chart` | Kata chart metadata. |
 | `vendors[].runtime.chart.ociReference` | `kata-nvidia-profile` | OCI install reference in the pinned example. |
 | `vendors[].runtime.chart.namespace` | `upstream/architecture.yaml` for Custom and CPU TEE paths; `provisioner-profiles` for NVIDIA | The latter is parsed from the pinned README. |

@@ -4,6 +4,10 @@ All notable changes to KRAB are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Expose NVIDIA HGX Rx00 Rubin passthrough and confidential GPU modes on AMD64.
+
 ### Changed
 
 - Update kata-device-plugin to 0.2.0.

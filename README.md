@@ -65,6 +65,11 @@ Generated NVIDIA values set `nvidia.enabled=true` and configure
 `kata-device-provisioner.profiles` with one entry per selected hardware,
 confidential-computing mode, and CPU TEE combination.
 
+On AMD64, select **NVIDIA HGX Rx00** for Rubin passthrough or GPU confidential
+computing with AMD SEV-SNP or Intel TDX. KRAB derives the CC profile from
+the released Rubin passthrough profile. Select **NVIDIA PCIe
+GPUs** with passthrough for discrete cards such as the Tesla T4.
+
 With Kata deployment disabled, KRAB supplies the pinned CPU feature rules for
 AMD SNP and Intel TDX through shared or existing NFD. This lets confidential GPU
 provisioning select capable nodes without installing Kata first.

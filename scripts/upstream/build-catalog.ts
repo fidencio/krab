@@ -675,61 +675,71 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
   const profileSources = Object.fromEntries(Object.entries(compatibility.families)
     .flatMap(([familyId, definition]) => Object.entries(definition.profiles)
       .map(([name, policy]) => [name, { ...policy, familyId }]))) as Record<string, {
-        sourceId: string; familyId: string; mode: string; cpuTees: string[]
+        sourceId: string; familyId: string; baseProfile?: string; mode: string; cpuTees: string[]
       }>
   if (Object.keys(profileSources).length !== Object.values(compatibility.families)
     .reduce((count, family) => count + Object.keys(family.profiles).length, 0)) {
     throw new Error('A provisioner profile belongs to more than one family')
   }
-  const documentedProfiles = new Set(tableRows.map((row) => row[1]))
-  for (const name of Object.keys(profileSources)) {
-    if (!documentedProfiles.has(name)) throw new Error(`Reviewed profile ${name} is missing upstream`)
-    for (const tee of profileSources[name].cpuTees) {
+  const documentedProfiles = new Map(tableRows.map((row) => [row[1], row]))
+  const profileRecords = await Promise.all(Object.entries(profileSources).map(async ([profileName, policy]) => {
+    const { sourceId, familyId, baseProfile, mode, cpuTees: profileTees } = policy
+    const upstreamName = baseProfile ?? profileName
+    const row = requireValue(documentedProfiles.get(upstreamName), `Reviewed profile ${upstreamName} is missing upstream`)
+    for (const tee of profileTees) {
       if (!cpuTees.some(({ id }) => id === tee)) {
-        throw new Error(`${name} refers to unsupported CPU TEE ${tee}`)
+        throw new Error(`${profileName} refers to unsupported CPU TEE ${tee}`)
       }
     }
-  }
 
-  const profileRecords = await Promise.all(
-    tableRows
-      .filter((row) => profileSources[row[1]])
-      .map(async (row) => {
-        const [profileName, nodes, modeText] = [row[1], row[3].trim(), row[4].trim()]
-        const { sourceId, familyId } = profileSources[profileName]
-        const raw = await readFile(cachePath(sourceId), 'utf8')
-        const profileFile = parse(raw)
-        const configuredProfile = requireValue(
-          profileFile.profiles?.[profileName],
-          `${profileName} values file has no profiles.${profileName}`,
-        )
-        if (configuredProfile.enabled !== true) {
-          throw new Error(`${profileName} must be enabled in its values file`)
-        }
-        const { enabled: _enabled, ...values } = configuredProfile
-        const ccMode = requireValue(values.ccMode, `${profileName} has no ccMode`)
-        if (ccMode !== profileSources[profileName].mode) {
-          throw new Error(`${profileName} mode differs from the reviewed matrix`)
-        }
-        for (const label of Object.keys(values.nodeSelector ?? {})) {
-          if (!provisionerRule.includes(`"${label}": "true"`)) {
-            throw new Error(`${profileName} selects ${label}, but the pinned provisioner rule does not produce it`)
-          }
-        }
-        return {
-          profileName,
-          nodes,
-          modeText,
-          ccMode,
-          generation: familyId,
-          description: leadingComment(raw),
-          values,
-          sourceId,
-          sourceUrl: sourceLink(sourceId),
-          sourcePath: source(sourceId).path,
-        }
-      }),
-  )
+    const raw = await readFile(cachePath(sourceId), 'utf8')
+    const profileFile = parse(raw)
+    const configuredProfile = requireValue(
+      profileFile.profiles?.[upstreamName],
+      `${profileName} values file has no profiles.${upstreamName}`,
+    )
+    if (configuredProfile.enabled !== true) {
+      throw new Error(`${upstreamName} must be enabled in its values file`)
+    }
+    const { enabled: _enabled, ...values } = configuredProfile
+    const upstreamMode = requireValue(values.ccMode, `${upstreamName} has no ccMode`)
+    if (baseProfile) {
+      const base = profileSources[baseProfile]
+      if (base?.familyId !== familyId || base.sourceId !== sourceId || base.mode !== 'off' ||
+          upstreamMode !== 'off' || mode !== 'on' || values.bindFabric !== true) {
+        throw new Error(`${profileName} must derive CC from its family's fabric-binding passthrough profile`)
+      }
+      values.ccMode = mode
+    } else if (upstreamMode !== mode) {
+      throw new Error(`${profileName} mode differs from the reviewed matrix`)
+    }
+    for (const label of Object.keys(values.nodeSelector ?? {})) {
+      if (!provisionerRule.includes(`"${label}": "true"`)) {
+        throw new Error(`${profileName} selects ${label}, but the pinned provisioner rule does not produce it`)
+      }
+    }
+    const family = compatibility.families[familyId]
+    if (family.provisionerArchitecture) {
+      if (!family.supportedArches.includes(family.provisionerArchitecture)) {
+        throw new Error(`${profileName} selects an architecture unsupported by its family`)
+      }
+      values.nodeSelector = { ...values.nodeSelector, 'kubernetes.io/arch': family.provisionerArchitecture }
+    }
+    return {
+      profileName,
+      nodes: row[3].trim(),
+      modeText: baseProfile ? '`on`' : row[4].trim(),
+      ccMode: mode,
+      generation: familyId,
+      description: baseProfile
+        ? 'Enable GPU confidential computing and bind the NVSwitch fabric for a Service VM.'
+        : leadingComment(raw),
+      values,
+      sourceId,
+      sourceUrl: sourceLink(sourceId),
+      sourcePath: source(sourceId).path,
+    }
+  }))
 
   const familyDefinitions = compatibility.families
 
@@ -739,7 +749,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
       profiles.find((profile) => profile.ccMode === 'off'),
       `Missing ${generation} passthrough profile`,
     )
-    const models = passthrough.nodes.match(/\(([^)]+)\)/)?.[1]
+    const models = definition.models ?? passthrough.nodes.match(/\(([^)]+)\)/)?.[1]
       ?.split(',')
       .map((model) => model.trim()) ?? []
     if (definition.evidence.length === 0 || definition.evidence.some((id) => !sourceById.has(id))) {
@@ -786,7 +796,7 @@ export async function buildCatalog({ root, shouldFetch, sources, policies, input
         sourceUrl: profile.sourceUrl,
       })),
       sourceUrl: sourceLink('provisioner-profiles'),
-      experimental: true,
+      experimental: definition.experimental ?? true,
     }
   })
 
