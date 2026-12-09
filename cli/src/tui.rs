@@ -58,6 +58,13 @@ const ADVANCED: &[(&str, Field)] = &[
         Field::Runtime("installErofsUtils"),
     ),
     ("Continuous conformance", Field::Conformance),
+    ("Deploy Fabric Manager Service VM", Field::Fabric("enabled")),
+    ("NVLink layout", Field::Fabric("partitionLayout")),
+    ("fmclient image override", Field::Fabric("image")),
+    (
+        "Existing RuntimeClass override",
+        Field::Fabric("runtimeClassName"),
+    ),
     ("Website advanced settings (YAML)", Field::WebsiteAdvanced),
     ("Chart overrides (YAML)", Field::Overrides),
 ];
@@ -75,6 +82,7 @@ enum Field {
     Conformance,
     Component(&'static str),
     Runtime(&'static str),
+    Fabric(&'static str),
     Release,
     Namespace,
     Overrides,
@@ -138,10 +146,15 @@ impl<'a> App<'a> {
         if !krab_core::product::enabled(self.catalog, "advanced") {
             return Vec::new();
         }
+        let fabric = editor::fabric_values(&self.config, self.catalog);
         ADVANCED
             .iter()
             .filter(|(_, field)| match field {
                 Field::Component(_) => krab_core::product::enabled(self.catalog, "components"),
+                Field::Fabric("enabled") => fabric.is_some(),
+                Field::Fabric(_) => fabric
+                    .as_ref()
+                    .is_some_and(|values| values["enabled"] == true),
                 Field::Conformance => {
                     krab_core::product::enabled(self.catalog, "continuousConformance")
                 }
@@ -213,6 +226,7 @@ impl<'a> App<'a> {
             field,
             Field::Component(_)
                 | Field::Runtime(_)
+                | Field::Fabric(_)
                 | Field::Overrides
                 | Field::WebsiteAdvanced
                 | Field::Conformance
@@ -231,6 +245,7 @@ impl<'a> App<'a> {
         match field {
             Field::Component(key) => value["components"][key].clone(),
             Field::Runtime(key) => value["runtime"][key].clone(),
+            Field::Fabric(key) => value["advanced"]["fabricService"][key].clone(),
             Field::Release => value["release"].clone(),
             Field::Namespace => value["namespace"].clone(),
             Field::Overrides => value["valuesOverrides"].clone(),
@@ -246,6 +261,7 @@ impl<'a> App<'a> {
         match field {
             Field::Component(key) => value["components"][key] = replacement,
             Field::Runtime(key) => value["runtime"][key] = replacement,
+            Field::Fabric(key) => value["advanced"]["fabricService"][key] = replacement,
             Field::Release => value["release"] = replacement,
             Field::Namespace => value["namespace"] = replacement,
             Field::Overrides => value["valuesOverrides"] = replacement,
@@ -492,6 +508,25 @@ impl<'a> App<'a> {
                     true,
                 );
             }
+            Field::Fabric("enabled") => self.choices(
+                field.clone(),
+                "Deploy Fabric Manager Service VM?",
+                options(&["auto", "enabled", "disabled"]),
+                vec![editor::fabric_enabled_choice(&self.field_value(&field)).into()],
+                false,
+                true,
+            ),
+            Field::Fabric("partitionLayout") => {
+                let fabric = editor::fabric_values(&self.config, self.catalog).unwrap_or_default();
+                self.choices(
+                    field.clone(),
+                    "NVLink layout per eight-GPU node",
+                    options(editor::FABRIC_LAYOUTS),
+                    vec![text(&fabric["partitionLayout"]).into()],
+                    false,
+                    true,
+                );
+            }
             Field::Runtime("erofsMode") => self.choices(
                 field.clone(),
                 "EROFS mode",
@@ -539,6 +574,10 @@ impl<'a> App<'a> {
                     Field::Release => "Release name",
                     Field::Namespace => "Namespace",
                     Field::Runtime(key) => key,
+                    Field::Fabric("image") => "fmclient image override (blank uses default)",
+                    Field::Fabric("runtimeClassName") => {
+                        "Existing RuntimeClass override (blank creates one)"
+                    }
                     _ => "Value",
                 }
                 .to_string();
@@ -647,7 +686,12 @@ impl<'a> App<'a> {
                     _ => Value::Null,
                 },
             )?,
-            Field::Runtime("erofsMode") => self.set_value(&menu.field, json!(first))?,
+            Field::Fabric("enabled") => {
+                self.set_value(&menu.field, editor::fabric_enabled_value(first))?
+            }
+            Field::Runtime("erofsMode") | Field::Fabric("partitionLayout") => {
+                self.set_value(&menu.field, json!(first))?
+            }
             Field::Selinux | Field::Conformance | Field::Runtime(_) => {
                 self.set_value(&menu.field, json!(first == "enabled"))?
             }
@@ -1301,6 +1345,7 @@ fn render(frame: &mut Frame<'_>, app: &App<'_>) {
             theme,
         ),
         Screen::Advanced => {
+            let fabric = editor::fabric_values(&app.config, app.catalog).unwrap_or_default();
             let rows = app
                 .advanced_fields()
                 .iter()
@@ -1311,6 +1356,21 @@ fn render(frame: &mut Frame<'_>, app: &App<'_>) {
                             "{} top-level keys",
                             value.as_object().map(|m| m.len()).unwrap_or(0)
                         )
+                    } else if matches!(field, Field::Fabric("enabled")) && value.is_null() {
+                        format!(
+                            "automatic ({})",
+                            editor::fabric_enabled_choice(&fabric["enabled"])
+                        )
+                    } else if let Field::Fabric(
+                        key @ ("partitionLayout" | "image" | "runtimeClassName"),
+                    ) = field
+                    {
+                        let effective = if *key == "runtimeClassName" && fabric[*key].is_null() {
+                            &fabric["managedRuntimeClassName"]
+                        } else {
+                            &fabric[*key]
+                        };
+                        text(effective).to_owned()
                     } else if value.is_null() {
                         "automatic".into()
                     } else {
@@ -1563,6 +1623,54 @@ mod tests {
             .iter()
             .map(|cell| cell.symbol())
             .collect()
+    }
+
+    #[test]
+    fn fabric_controls_use_core_defaults_and_apply_overrides() {
+        let catalog = crate::config::catalog();
+        let mut config = crate::init(&catalog, "nvidia", "kubeadm", "amd64").unwrap();
+        config.hardware.insert(
+            "rubin".into(),
+            Hardware {
+                mode: "off".into(),
+                cpu_tees: Vec::new(),
+            },
+        );
+        let mut app = App::new(&catalog, defaults(&config)).unwrap();
+        app.screen = Screen::Advanced;
+        let advanced = output(&app, 160, 40);
+        assert!(advanced.contains("krab-fmclient:0.1.0-rc.1"));
+        assert!(advanced.contains("krab-fabric"));
+
+        app.open(Field::Fabric("partitionLayout")).unwrap();
+        key(&mut app, KeyCode::Down);
+        key(&mut app, KeyCode::Enter);
+        app.set_value(
+            &Field::Fabric("image"),
+            json!("registry.example.com/fmclient:test"),
+        )
+        .unwrap();
+        app.set_value(&Field::Fabric("runtimeClassName"), json!("existing-fabric"))
+            .unwrap();
+        let values = crate::values::build(&app.config, &catalog).unwrap();
+        assert_eq!(values["fabricService"]["partitionLayout"], "4,4");
+        assert_eq!(
+            values["fabricService"]["image"],
+            "registry.example.com/fmclient:test"
+        );
+        assert_eq!(
+            values["fabricService"]["runtimeClassName"],
+            "existing-fabric"
+        );
+
+        app.set_value(&Field::Fabric("enabled"), json!(false))
+            .unwrap();
+        let values = crate::values::build(&app.config, &catalog).unwrap();
+        assert_eq!(values["fabricService"]["enabled"], false);
+        assert_eq!(
+            values["kata-device-provisioner"]["profiles"]["HGX-Rx00"]["bindFabric"],
+            false
+        );
     }
 
     #[test]

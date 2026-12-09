@@ -167,6 +167,7 @@ jobs:
           echo "IS_PRERELEASE=${is_prerelease}" >> "${GITHUB_ENV}"
           echo "PRECHECK_IMAGE=ghcr.io/kata-containers/krab-preflight:${chart_version}" >> "${GITHUB_ENV}"
           echo "COLLECTOR_IMAGE=ghcr.io/kata-containers/krab-collector:${chart_version}" >> "${GITHUB_ENV}"
+          echo "FMCLIENT_IMAGE=ghcr.io/kata-containers/krab-fmclient:${chart_version}" >> "${GITHUB_ENV}"
 
       - name: Require both standalone checker archives
         run: |
@@ -288,10 +289,16 @@ jobs:
           cat > "${RUNNER_TEMP}/nvidia-values.yaml" <<'VALUES'
           nvidia:
             enabled: true
+          kata-deploy:
+            shims:
+              qemu-nvidia-gpu-runtime-rs:
+                enabled: true
+                supportedArches: [amd64]
           kata-device-provisioner:
             profiles:
               release-smoke:
                 enabled: true
+                bindFabric: true
                 ccMode: "off"
           VALUES
           helm template krab "${CHART_PATH}" \
@@ -494,12 +501,50 @@ jobs:
             org.opencontainers.image.source=https://github.com/kata-containers/krab
             org.opencontainers.image.revision=${{ github.sha }}
 
-      - name: Verify anonymous pre-flight and collector image access
+      - name: Check existing fmclient image
+        shell: bash
+        run: |
+          set -euo pipefail
+          if docker pull --platform linux/amd64 "${FMCLIENT_IMAGE}" >/dev/null 2>&1; then
+            revision="$(docker image inspect "${FMCLIENT_IMAGE}" \
+              --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')"
+            if [[ "${revision}" != "${GITHUB_SHA}" ]]; then
+              echo "::error::Existing fmclient image ${FMCLIENT_IMAGE} was built from ${revision}, not ${GITHUB_SHA}"
+              exit 1
+            fi
+            echo "PUBLISH_FMCLIENT_IMAGE=false" >> "${GITHUB_ENV}"
+          else
+            echo "PUBLISH_FMCLIENT_IMAGE=true" >> "${GITHUB_ENV}"
+          fi
+
+      - name: Check main before publishing the fmclient image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/verify-release-head.sh
+
+      - name: Publish fmclient image
+        if: env.PUBLISH_FMCLIENT_IMAGE == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: Dockerfile.fmclient
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ env.FMCLIENT_IMAGE }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=fmclient-release
+          cache-to: type=gha,scope=fmclient-release,mode=max
+          labels: |
+            org.opencontainers.image.source=https://github.com/kata-containers/krab
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Verify anonymous release image access
         shell: bash
         run: |
           set -euo pipefail
           docker logout ghcr.io
-          for image in "${PRECHECK_IMAGE}" "${COLLECTOR_IMAGE}"; do
+          for image in "${PRECHECK_IMAGE}" "${COLLECTOR_IMAGE}" "${FMCLIENT_IMAGE}"; do
             accessible=false
             for attempt in {1..6}; do
               if docker buildx imagetools inspect "${image}" >/dev/null 2>&1; then

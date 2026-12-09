@@ -1880,6 +1880,15 @@ button.vendor-card {
   font-weight: 700;
 }
 
+.fabric-service-settings {
+  display: grid;
+  gap: 12px;
+}
+
+.fabric-layout-field {
+  grid-column: 1 / -1;
+}
+
 .advanced-field-grid {
   display: grid;
   gap: 11px;
@@ -1990,8 +1999,7 @@ button.vendor-card {
   color: #e9cbb8;
 }
 
-.advanced-config input,
-.advanced-config select,
+:is(.advanced-config, .advanced-field-grid) :is(input, select),
 .advanced-config textarea {
   min-width: 0;
   padding: 0 10px;
@@ -2003,8 +2011,7 @@ button.vendor-card {
   font: 12px 'DM Sans', sans-serif;
 }
 
-.advanced-config input,
-.advanced-config select {
+:is(.advanced-config, .advanced-field-grid) :is(input, select) {
   height: 38px;
 }
 
@@ -2016,7 +2023,7 @@ button.vendor-card {
   line-height: 1.5;
 }
 
-.advanced-config select {
+:is(.advanced-config, .advanced-field-grid) select {
   appearance: none;
   padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23b8c3be' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
@@ -2025,19 +2032,18 @@ button.vendor-card {
   background-size: 10px 7px;
 }
 
-.advanced-config input:focus,
-.advanced-config select:focus,
+:is(.advanced-config, .advanced-field-grid) :is(input, select):focus,
 .advanced-config textarea:focus {
   border-color: var(--kata-primary);
 }
 
-.advanced-config input:disabled {
+:is(.advanced-config, .advanced-field-grid) input:disabled {
   opacity: 0.48;
 }
 
-.advanced-config input::placeholder,
+:is(.advanced-config, .advanced-field-grid) input::placeholder,
 .advanced-config textarea::placeholder {
-  color: #617069;
+  color: var(--product-muted-text, #617069);
 }
 
 .shim-drop-in-list {
@@ -3517,7 +3523,6 @@ nav a:hover,
 .coming-soon,
 .architecture-node,
 .advanced-config textarea,
-.advanced-config select,
 .advanced-list-heading button,
 .advanced-row > button,
 .custom-runtime-card,
@@ -3538,20 +3543,18 @@ nav a:hover,
   box-shadow: none;
 }
 
-.advanced-config input,
-.advanced-config select,
+:is(.advanced-config, .advanced-field-grid) :is(input, select),
 .advanced-config textarea,
 .cluster-fields select,
 .cluster-fields input,
 .distribution-select-trigger {
   border-color: var(--product-border, #9b9b9b);
   border-radius: 4px;
-  background: var(--product-panel-background, #fff);
+  background-color: var(--product-panel-background, #fff);
   color: var(--product-text, #222);
 }
 
-.advanced-config input:focus,
-.advanced-config select:focus,
+:is(.advanced-config, .advanced-field-grid) :is(input, select):focus,
 .advanced-config textarea:focus,
 .cluster-fields input:focus,
 .distribution-select.open .distribution-select-trigger {
@@ -4156,7 +4159,6 @@ nav a:hover,
 :root[data-theme='dark'] .capabilities span,
 :root[data-theme='dark'] .coming-soon,
 :root[data-theme='dark'] .advanced-config textarea,
-:root[data-theme='dark'] .advanced-config select,
 :root[data-theme='dark'] .advanced-list-heading button,
 :root[data-theme='dark'] .advanced-row > button,
 :root[data-theme='dark'] .custom-runtime-card,
@@ -4175,13 +4177,12 @@ nav a:hover,
   color: var(--product-text, #dce3ec);
 }
 
-:root[data-theme='dark'] .advanced-config input,
-:root[data-theme='dark'] .advanced-config select,
+:root[data-theme='dark'] :is(.advanced-config, .advanced-field-grid) :is(input, select),
 :root[data-theme='dark'] .advanced-config textarea,
 :root[data-theme='dark'] .cluster-fields input,
 :root[data-theme='dark'] .distribution-select-trigger {
   border-color: var(--product-border, #46556a);
-  background: var(--product-panel-background, #0d1625);
+  background-color: var(--product-panel-background, #0d1625);
   color: var(--product-text, #edf1f6);
 }
 

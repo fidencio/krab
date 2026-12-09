@@ -46,10 +46,16 @@ jobs:
           cat > "${RUNNER_TEMP}/nvidia-values.yaml" <<'VALUES'
           nvidia:
             enabled: true
+          kata-deploy:
+            shims:
+              qemu-nvidia-gpu-runtime-rs:
+                enabled: true
+                supportedArches: [amd64]
           kata-device-provisioner:
             profiles:
               release-smoke:
                 enabled: true
+                bindFabric: true
                 ccMode: "off"
           VALUES
           helm template krab charts/krab --namespace kata-system \

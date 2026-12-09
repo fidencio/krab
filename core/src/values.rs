@@ -1,4 +1,4 @@
-use crate::config::{find, items, text, validate_schema, Config, Result};
+use crate::config::{find, items, text, validate_schema, Config, Result, NVIDIA_GPU_PASSTHROUGH};
 use serde_json::{json, Map, Value};
 
 /// Helm-style recursive mapping merge; sequences and scalars replace defaults.
@@ -122,6 +122,7 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
                 .collect()
         };
     let mut defaults = json!({});
+    let fabric_only_passthrough = config.uses_fabric_only_passthrough_shim(vendor);
     for arch in arches {
         let candidates: Vec<_> = shims
             .iter()
@@ -129,6 +130,7 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
                 let id = text(&s["id"]);
                 items(&s["supportedArches"]).contains(&json!(arch))
                     && crate::cpu::tee_for_runtime(id).is_none()
+                    && !(fabric_only_passthrough && id == NVIDIA_GPU_PASSTHROUGH)
                     && (config.vendor != "custom"
                         || (!id.split('-').any(|p| ["snp", "tdx", "se"].contains(&p))
                             && !id.contains("nvidia-gpu")))
@@ -221,12 +223,18 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
     if runtime["node-feature-discovery"].is_object() {
         runtime["node-feature-discovery"]["enabled"] = json!(false);
     }
+    let fabric_service = config.fabric_service(vendor);
     let mut profiles = Map::new();
     for (id, selection) in &config.hardware {
         let family = find(&vendor["hardwareFamilies"], id)?;
         let mode = find(&family["modes"], &selection.mode)?;
         let mut value = json!({"enabled": true});
         merge(&mut value, &mode["values"]);
+        if mode["requiresFabricService"] == true {
+            value["bindFabric"] = json!(fabric_service
+                .as_ref()
+                .is_some_and(|service| service.is_enabled()));
+        }
         if selection.mode == "off" {
             profiles.insert(text(&mode["profileName"]).into(), value);
         } else {
@@ -266,6 +274,12 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
     });
     let mut plugin_values = vendor["devicePlugin"]["values"].clone();
     plugin_values["enabled"] = json!(plugin);
+    if fabric_service
+        .as_ref()
+        .is_some_and(|service| service.is_enabled())
+    {
+        plugin_values["fabricOwnerNamespaces"] = json!([config.namespace]);
+    }
     values[text(&deps["devicePluginValuesKey"])] = plugin_values;
     let mut provisioner_values = if provisioner || gpu {
         vendor["provisioner"]["values"].clone()
@@ -278,6 +292,9 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
         provisioner_values["profiles"] = json!(profiles);
     }
     values[text(&deps["provisionerValuesKey"])] = provisioner_values;
+    if let Some(service) = fabric_service {
+        values["fabricService"] = service.values(&config.release);
+    }
     config
         .advanced
         .apply(&mut values, vendor, catalog, &config.distribution)?;

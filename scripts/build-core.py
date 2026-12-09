@@ -61,7 +61,8 @@ def download(url):
 def source_files(root):
     return sorted([*root.glob('core/src/**/*.rs'), root/'core/Cargo.toml', root/'core/Cargo.lock',
                    root/'scripts/build-core.py', root/'src/generated/catalog.json',
-                   root/'charts/krab/values.schema.json', root/'upstream/erofs-utils-image.lock.json'])
+                   root/'charts/krab/values.schema.json', root/'charts/krab/fabric-defaults.json',
+                   root/'upstream/erofs-utils-image.lock.json'])
 
 
 def binding_tool(root, supplied, toolchain):

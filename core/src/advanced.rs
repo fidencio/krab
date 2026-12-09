@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 #[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct Advanced {
     pub qgs: Qgs,
+    pub fabric_service: Option<FabricService>,
     pub containerd_config_dir: String,
     pub containerd_runtime_socket: String,
     pub containerd_config_file_name: String,
@@ -29,6 +30,7 @@ impl Default for Advanced {
     fn default() -> Self {
         Self {
             qgs: Qgs::default(),
+            fabric_service: None,
             containerd_config_dir: String::new(),
             containerd_runtime_socket: String::new(),
             containerd_config_file_name: String::new(),
@@ -55,6 +57,58 @@ pub struct Qgs {
     pcs_api_key_secret_name: String,
     deploy_sgx_plugin: Option<bool>,
 }
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
+pub struct FabricService {
+    pub(crate) enabled: Option<bool>,
+    image: String,
+    runtime_class_name: String,
+    partition_layout: Option<String>,
+    command: Option<Vec<String>>,
+}
+
+impl FabricService {
+    pub(crate) fn is_enabled(&self) -> bool {
+        self.enabled == Some(true)
+    }
+
+    pub(crate) fn uses_default_runtime(&self) -> bool {
+        self.is_enabled() && self.runtime_class_name.trim().is_empty()
+    }
+
+    pub fn values(&self, release: &str) -> Value {
+        let defaults: Value =
+            serde_json::from_str(include_str!("../../charts/krab/fabric-defaults.json"))
+                .expect("embedded fabric defaults are valid JSON");
+        let mut values = json!({"enabled": self.is_enabled()});
+        let image = self.image.trim();
+        if !image.is_empty() {
+            values["image"] = json!(image);
+        } else if self.is_enabled() {
+            values["image"] = defaults["image"].clone();
+        }
+        let runtime_class = self.runtime_class_name.trim();
+        if !runtime_class.is_empty() {
+            values["runtimeClassName"] = json!(runtime_class);
+        } else if self.is_enabled() {
+            values["managedRuntimeClassName"] = json!(format!("{release}-fabric"));
+        }
+        if let Some(layout) = self
+            .partition_layout
+            .as_deref()
+            .filter(|layout| !layout.is_empty())
+        {
+            values["partitionLayout"] = json!(layout);
+        } else if self.is_enabled() {
+            values["partitionLayout"] = defaults["partitionLayout"].clone();
+        }
+        if let Some(command) = &self.command {
+            values["command"] = json!(command);
+        }
+        values
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct Images {

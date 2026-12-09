@@ -62,6 +62,14 @@ jobs:
           docker run --rm --entrypoint /bin/bash \
             --volume "${PWD}/test:/tests:ro" krab-collector:test \
             /tests/collector-smoke.sh /usr/local/bin/krab-collect
+      - name: Build and smoke test the distroless fmclient image
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/amd64 --file Dockerfile.fmclient \
+            --tag krab-fmclient:test --load .
+          docker run --rm --entrypoint /usr/local/bin/fmclient krab-fmclient:test --help
+          docker run --rm --entrypoint /lib64/ld-linux-x86-64.so.2 \
+            krab-fmclient:test --list /usr/local/lib/libnvfm.so.1
       - name: Validate published chart dependencies
         run: |
           helm dependency update charts/krab

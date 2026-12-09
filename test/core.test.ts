@@ -41,7 +41,8 @@ test('stale Rust source or tampered Wasm cannot pass the website build guard', (
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const files = ['scripts/verify-core.mjs', 'scripts/build-core.py', 'core/Cargo.toml', 'core/Cargo.lock',
     'package.json', 'src/generated/catalog.json', 'src/generated/core-build.json', 'src/generated/engine/engine_bg.wasm', 'src/generated/engine/engine.js',
-    'charts/krab/values.schema.json', 'upstream/erofs-utils-image.lock.json']
+    'charts/krab/values.schema.json', 'charts/krab/fabric-defaults.json',
+    'upstream/erofs-utils-image.lock.json']
   for (const path of files) {
     mkdirSync(dirname(join(directory, path)), { recursive: true })
     cpSync(join(root, path), join(directory, path))

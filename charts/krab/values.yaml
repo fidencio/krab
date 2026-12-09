@@ -73,6 +73,17 @@ kata-device-provisioner:
       tag: "0.5.0"
   profiles: {}
 
+# Optional owner for NVSwitch fabrics. Empty overrides use KRAB's image and
+# the RuntimeClass created for this release.
+fabricService:
+  # Set enabled explicitly to override the selected provisioner profiles.
+  image: ""
+  runtimeClassName: ""
+  # Activate one eight-GPU partition unless another layout is selected.
+  partitionLayout: ""
+  # Leave empty to use the image's long-running entrypoint.
+  command: []
+
 # Enabled by generated values when a TDX runtime is selected.
 intel-tdx-qgs:
   enabled: false

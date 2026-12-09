@@ -10,6 +10,13 @@ pub(super) struct Choice {
 }
 
 impl Choice {
+    fn named(id: &str) -> Self {
+        Self {
+            id: id.into(),
+            label: id.into(),
+        }
+    }
+
     fn catalog(value: &Value) -> Self {
         let id = text(&value["id"]).to_string();
         let label = text(&value["displayName"]);
@@ -30,6 +37,37 @@ struct Prompts<R, W> {
     history: Vec<String>,
     cursor: usize,
     previous: Option<String>,
+}
+
+pub(super) const FABRIC_LAYOUTS: &[&str] = &["8", "4,4", "4,2,2", "2,2,2,2", "1,1,1,1,1,1,1,1"];
+
+pub(super) fn fabric_values(config: &Config, catalog: &Value) -> Option<Value> {
+    if !["advanced", "components", "imageOverrides"]
+        .iter()
+        .all(|feature| krab_core::product::enabled(catalog, feature))
+    {
+        return None;
+    }
+    let vendor = find(&catalog["vendors"], &config.vendor).ok()?;
+    config
+        .fabric_service(vendor)
+        .map(|service| service.values(&config.release))
+}
+
+pub(super) fn fabric_enabled_choice(value: &Value) -> &str {
+    match value.as_bool() {
+        Some(true) => "enabled",
+        Some(false) => "disabled",
+        None => "auto",
+    }
+}
+
+pub(super) fn fabric_enabled_value(choice: &str) -> Value {
+    match choice {
+        "enabled" => json!(true),
+        "disabled" => json!(false),
+        _ => Value::Null,
+    }
 }
 
 const BACK: &str = "\0wizard-back";
@@ -140,7 +178,12 @@ impl<R: BufRead, W: Write> Prompts<R, W> {
             }
             let mut selected = Vec::new();
             let mut valid = true;
-            for entry in answer.split(',').map(str::trim) {
+            let entries: Vec<_> = if multiple {
+                answer.split(',').collect()
+            } else {
+                vec![answer.as_str()]
+            };
+            for entry in entries.into_iter().map(str::trim) {
                 let choice = choices.iter().find(|c| c.id == entry).or_else(|| {
                     entry
                         .parse::<usize>()
@@ -217,6 +260,10 @@ impl<R: BufRead, W: Write> Prompts<R, W> {
                 label: "Runtime proxies, NVIDIA DCGM, and EROFS settings".into(),
             },
             Choice {
+                id: "fabric".into(),
+                label: "NVLink Fabric Manager Service VM".into(),
+            },
+            Choice {
                 id: "website".into(),
                 label: "Website advanced settings (YAML)".into(),
             },
@@ -233,6 +280,7 @@ impl<R: BufRead, W: Write> Prompts<R, W> {
             .into_iter()
             .filter(|choice| match choice.id.as_str() {
                 "components" => krab_core::product::enabled(catalog, "components"),
+                "fabric" => fabric_values(config, catalog).is_some(),
                 "conformance" => krab_core::product::enabled(catalog, "continuousConformance"),
                 "overrides" => {
                     krab_core::product::enabled(catalog, "helmOverrides")
@@ -331,6 +379,9 @@ impl<R: BufRead, W: Write> Prompts<R, W> {
                 config.components.kata_deploy = Some(true);
             }
         }
+        if selected.iter().any(|s| s == "fabric") {
+            self.fabric_service(config, catalog)?;
+        }
         if selected.iter().any(|s| s == "website") {
             let mut advanced = serde_json::to_value(&config.advanced).map_err(|e| e.to_string())?;
             self.overrides(&mut advanced)?;
@@ -338,6 +389,52 @@ impl<R: BufRead, W: Write> Prompts<R, W> {
         }
         if selected.iter().any(|s| s == "overrides") {
             self.overrides(&mut config.values_overrides)?;
+        }
+        Ok(())
+    }
+
+    fn fabric_service(&mut self, config: &mut Config, catalog: &Value) -> Result<()> {
+        let mut service =
+            serde_json::to_value(&config.advanced.fabric_service).map_err(|e| e.to_string())?;
+        let controls = ["auto", "enabled", "disabled"].map(Choice::named);
+        let selected = self.select(
+            "Deploy Fabric Manager Service VM?",
+            &controls,
+            &[fabric_enabled_choice(&service["enabled"]).into()],
+            false,
+            false,
+        )?;
+        service["enabled"] = fabric_enabled_value(&selected[0]);
+        config.advanced.fabric_service =
+            serde_json::from_value(service.clone()).map_err(|e| e.to_string())?;
+        if let Some(values) = fabric_values(config, catalog).filter(|v| v["enabled"] == true) {
+            let layouts: Vec<_> = FABRIC_LAYOUTS.iter().map(|id| Choice::named(id)).collect();
+            let layout = self.select(
+                "NVLink layout per eight-GPU node",
+                &layouts,
+                &[text(&values["partitionLayout"]).into()],
+                false,
+                false,
+            )?;
+            service["partitionLayout"] = json!(layout[0]);
+            for (field, label, default) in [
+                ("image", "fmclient image override", &values["image"]),
+                (
+                    "runtimeClassName",
+                    "Existing RuntimeClass override",
+                    &values["managedRuntimeClassName"],
+                ),
+            ] {
+                let current = text(&service[field]);
+                let label = if default.is_string() && current.is_empty() {
+                    format!("{label} (default: {})", text(default))
+                } else {
+                    label.into()
+                };
+                service[field] = json!(self.string(&label, current)?);
+            }
+            config.advanced.fabric_service =
+                serde_json::from_value(service).map_err(|e| e.to_string())?;
         }
         Ok(())
     }
