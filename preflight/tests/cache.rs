@@ -4,18 +4,24 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 struct Fixture(PathBuf);
 
 impl Fixture {
     fn new() -> Self {
+        static NEXT_FIXTURE: AtomicUsize = AtomicUsize::new(0);
+        let sequence = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
         let unique = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root =
-            std::env::temp_dir().join(format!("krab-cli-cache-{}-{unique}", std::process::id()));
+        let root = std::env::temp_dir().join(format!(
+            "krab-cli-cache-{}-{unique}-{sequence}",
+            std::process::id()
+        ));
+        fs::create_dir(&root).unwrap();
         for dir in ["etc", "proc/sys/kernel/random", "sys/devices"] {
             fs::create_dir_all(root.join(dir)).unwrap();
         }
