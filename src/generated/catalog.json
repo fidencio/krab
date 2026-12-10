@@ -22,21 +22,21 @@
           "displayName": "kubeadm",
           "kataDeployValue": "k8s",
           "defaultConfigurationOnly": false,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "k0s",
           "displayName": "k0s",
           "kataDeployValue": "k0s",
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "k3s",
           "displayName": "K3s",
           "kataDeployValue": "k3s",
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "microk8s",
@@ -46,18 +46,18 @@
             "erofs": "MicroK8s bundles containerd older than 2.2; EROFS requires containerd 2.2 or newer."
           },
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         },
         {
           "id": "rke2",
           "displayName": "RKE2",
           "kataDeployValue": "rke2",
           "defaultConfigurationOnly": true,
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
         }
       ],
       "selinuxValuesPath": "selinux.enabled",
-      "selinuxSourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+      "selinuxSourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
     },
     "charts": {
       "krab": {
@@ -107,9 +107,9 @@
       },
       "kataDeploy": {
         "chartName": "kata-deploy",
-        "version": "4.4.0",
+        "version": "0.0.0-dev.f3150848",
         "required": false,
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
       },
       "devicePlugin": {
         "chartName": "kata-device-plugin",
@@ -133,7 +133,7 @@
         "ref": "v0.23.0",
         "sourceUrl": "https://github.com/confidential-containers/trustee/releases/tag/v0.23.0",
         "documentationUrl": "https://github.com/confidential-containers/trustee/blob/v0.23.0/README.md",
-        "kataSourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/versions.yaml"
+        "kataSourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/versions.yaml"
       }
     }
   },
@@ -158,7 +158,7 @@
           ]
         }
       ],
-      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
       "hardwareFamilies": [
         {
           "id": "grace-blackwell",
@@ -176,7 +176,7 @@
           "availabilityReason": "Kata Containers support pending",
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -230,7 +230,7 @@
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -319,7 +319,7 @@
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -404,7 +404,7 @@
           "availabilityReason": null,
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -485,7 +485,7 @@
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -558,8 +558,8 @@
       "runtime": {
         "chart": {
           "name": "kata-deploy",
-          "version": "4.4.0",
-          "appVersion": "4.4.0",
+          "version": "0.0.0-dev.f3150848",
+          "appVersion": "0.0.0-dev.f3150848",
           "ociReference": "oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy",
           "namespace": "kata-system",
           "valuesFileName": "kata-nvidia.values.yaml",
@@ -747,8 +747,8 @@
               "enabled": true
             },
             "image": {
-              "reference": "quay.io/kata-containers/kata-deploy",
-              "tag": "4.4.0"
+              "reference": "quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c",
+              "tag": "0.0.0-dev.f3150848"
             },
             "kubectlImage": {
               "reference": "quay.io/kata-containers/kubectl",
@@ -761,7 +761,7 @@
               }
             }
           },
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
         },
         "shims": [
           {
@@ -774,7 +774,7 @@
             "nodeSelector": {
               "nvidia.com/cc.ready.state": "false"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
             "selectionGroup": "gpu"
           },
           {
@@ -788,7 +788,7 @@
               "nvidia.com/cc.ready.state": "true",
               "amd.feature.node.kubernetes.io/snp": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
             "selectionGroup": "gpu"
           },
           {
@@ -802,7 +802,7 @@
               "nvidia.com/cc.ready.state": "true",
               "intel.feature.node.kubernetes.io/tdx": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
             "selectionGroup": "gpu"
           },
           {
@@ -821,7 +821,7 @@
               "containerdUserDropIn": "[plugins.'io.containerd.snapshotter.v1.erofs']\n  enable_fsverity = false\n"
             },
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-cpu.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-cpu.values.yaml"
           },
           {
             "id": "qemu-nvidia-cpu-snp-runtime-rs",
@@ -867,7 +867,7 @@
               "nvidia.com/cc.ready.state": "true",
               "amd.feature.node.kubernetes.io/snp": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           },
           {
             "id": "tdx",
@@ -879,7 +879,7 @@
               "nvidia.com/cc.ready.state": "true",
               "intel.feature.node.kubernetes.io/tdx": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           }
         ]
       },
@@ -993,7 +993,7 @@
           "resourceName": "nvidia.com/gpu"
         }
       ],
-      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml",
+      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml",
       "hardwareFamilies": [
         {
           "id": "grace-blackwell",
@@ -1011,7 +1011,7 @@
           "availabilityReason": "Kata Containers support pending",
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/GBx00.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -1065,7 +1065,7 @@
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00.values.yaml",
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Bx00-CC.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -1154,7 +1154,7 @@
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00.values.yaml",
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Hx00-PPCIE.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -1239,7 +1239,7 @@
           "availabilityReason": null,
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/HGX-Rx00.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -1320,7 +1320,7 @@
           "evidenceUrls": [
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU.values.yaml",
             "https://github.com/kata-containers/kata-device-provisioner/blob/a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc/deploy/helm/kata-device-provisioner/profiles/PCIE-GPU-CC.values.yaml",
-            "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           ],
           "defaultModeId": "off",
           "modes": [
@@ -1393,8 +1393,8 @@
       "runtime": {
         "chart": {
           "name": "kata-deploy",
-          "version": "4.4.0",
-          "appVersion": "4.4.0",
+          "version": "0.0.0-dev.f3150848",
+          "appVersion": "0.0.0-dev.f3150848",
           "ociReference": "oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy",
           "namespace": "kata-system",
           "valuesFileName": "kata-custom.values.yaml",
@@ -1402,8 +1402,8 @@
             "debug": false,
             "deploymentMode": "job",
             "image": {
-              "reference": "quay.io/kata-containers/kata-deploy",
-              "tag": "4.4.0"
+              "reference": "quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c",
+              "tag": "0.0.0-dev.f3150848"
             },
             "kubectlImage": {
               "reference": "quay.io/kata-containers/kubectl",
@@ -1674,7 +1674,7 @@
               "enabled": false
             }
           },
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
         },
         "shims": [
           {
@@ -1685,7 +1685,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "clh-azure-runtime-rs",
@@ -1695,7 +1695,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "dragonball",
@@ -1705,7 +1705,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "qemu-runtime-rs",
@@ -1718,7 +1718,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "openvmm-azure-runtime-rs",
@@ -1728,7 +1728,7 @@
             ],
             "snapshotter": "default",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
           },
           {
             "id": "qemu-nvidia-cpu-runtime-rs",
@@ -1744,7 +1744,7 @@
               "containerdUserDropIn": "[plugins.'io.containerd.snapshotter.v1.erofs']\n  enable_fsverity = false\n"
             },
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-cpu.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-cpu.values.yaml"
           },
           {
             "id": "qemu-coco-dev-runtime-rs",
@@ -1756,7 +1756,7 @@
             ],
             "snapshotter": "nydus",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           },
           {
             "id": "qemu-snp-runtime-rs",
@@ -1768,7 +1768,7 @@
             "nodeSelector": {
               "amd.feature.node.kubernetes.io/snp": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           },
           {
             "id": "qemu-se-runtime-rs",
@@ -1780,7 +1780,7 @@
             "nodeSelector": {
               "feature.node.kubernetes.io/cpu-security.se.enabled": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           },
           {
             "id": "qemu-tdx-runtime-rs",
@@ -1792,7 +1792,7 @@
             "nodeSelector": {
               "intel.feature.node.kubernetes.io/tdx": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           },
           {
             "id": "qemu-nvidia-gpu-runtime-rs",
@@ -1804,7 +1804,7 @@
             "nodeSelector": {
               "nvidia.com/cc.ready.state": "false"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
             "selectionGroup": "gpu"
           },
           {
@@ -1818,7 +1818,7 @@
               "nvidia.com/cc.ready.state": "true",
               "amd.feature.node.kubernetes.io/snp": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
             "selectionGroup": "gpu"
           },
           {
@@ -1832,7 +1832,7 @@
               "nvidia.com/cc.ready.state": "true",
               "intel.feature.node.kubernetes.io/tdx": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml",
             "selectionGroup": "gpu"
           },
           {
@@ -1879,7 +1879,7 @@
               "nvidia.com/cc.ready.state": "true",
               "amd.feature.node.kubernetes.io/snp": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           },
           {
             "id": "tdx",
@@ -1891,7 +1891,7 @@
               "nvidia.com/cc.ready.state": "true",
               "intel.feature.node.kubernetes.io/tdx": "true"
             },
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml"
           }
         ]
       },
@@ -1995,13 +1995,13 @@
           "id": "confidential-computing"
         }
       ],
-      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml",
+      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml",
       "hardwareFamilies": [],
       "runtime": {
         "chart": {
           "name": "kata-deploy",
-          "version": "4.4.0",
-          "appVersion": "4.4.0",
+          "version": "0.0.0-dev.f3150848",
+          "appVersion": "0.0.0-dev.f3150848",
           "ociReference": "oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy",
           "namespace": "kata-system",
           "valuesFileName": "kata-amd.values.yaml",
@@ -2009,8 +2009,8 @@
             "debug": false,
             "deploymentMode": "job",
             "image": {
-              "reference": "quay.io/kata-containers/kata-deploy",
-              "tag": "4.4.0"
+              "reference": "quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c",
+              "tag": "0.0.0-dev.f3150848"
             },
             "kubectlImage": {
               "reference": "quay.io/kata-containers/kubectl",
@@ -2065,7 +2065,7 @@
               "enabled": false
             }
           },
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
         },
         "shims": [
           {
@@ -2076,7 +2076,7 @@
             ],
             "snapshotter": "nydus",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           }
         ],
         "cpuTees": []
@@ -2122,7 +2122,7 @@
         "nvSwitchResourceName": "",
         "nvLinkPartitionResources": [],
         "resourceNaming": "",
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
     },
     {
@@ -2136,13 +2136,13 @@
           "id": "confidential-computing"
         }
       ],
-      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml",
+      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml",
       "hardwareFamilies": [],
       "runtime": {
         "chart": {
           "name": "kata-deploy",
-          "version": "4.4.0",
-          "appVersion": "4.4.0",
+          "version": "0.0.0-dev.f3150848",
+          "appVersion": "0.0.0-dev.f3150848",
           "ociReference": "oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy",
           "namespace": "kata-system",
           "valuesFileName": "kata-ibm.values.yaml",
@@ -2150,8 +2150,8 @@
             "debug": false,
             "deploymentMode": "job",
             "image": {
-              "reference": "quay.io/kata-containers/kata-deploy",
-              "tag": "4.4.0"
+              "reference": "quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c",
+              "tag": "0.0.0-dev.f3150848"
             },
             "kubectlImage": {
               "reference": "quay.io/kata-containers/kubectl",
@@ -2209,7 +2209,7 @@
               "enabled": false
             }
           },
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
         },
         "shims": [
           {
@@ -2220,7 +2220,7 @@
             ],
             "snapshotter": "nydus",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           }
         ],
         "cpuTees": []
@@ -2266,7 +2266,7 @@
         "nvSwitchResourceName": "",
         "nvLinkPartitionResources": [],
         "resourceNaming": "",
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
     },
     {
@@ -2280,13 +2280,13 @@
           "id": "confidential-computing"
         }
       ],
-      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml",
+      "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml",
       "hardwareFamilies": [],
       "runtime": {
         "chart": {
           "name": "kata-deploy",
-          "version": "4.4.0",
-          "appVersion": "4.4.0",
+          "version": "0.0.0-dev.f3150848",
+          "appVersion": "0.0.0-dev.f3150848",
           "ociReference": "oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy",
           "namespace": "kata-system",
           "valuesFileName": "kata-intel.values.yaml",
@@ -2294,8 +2294,8 @@
             "debug": false,
             "deploymentMode": "job",
             "image": {
-              "reference": "quay.io/kata-containers/kata-deploy",
-              "tag": "4.4.0"
+              "reference": "quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c",
+              "tag": "0.0.0-dev.f3150848"
             },
             "kubectlImage": {
               "reference": "quay.io/kata-containers/kubectl",
@@ -2350,7 +2350,7 @@
               "enabled": false
             }
           },
-          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
+          "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml"
         },
         "shims": [
           {
@@ -2361,7 +2361,7 @@
             ],
             "snapshotter": "nydus",
             "nodeSelector": {},
-            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f9cbda4d235b345340bf461e4aaba8c89e841d8d/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
+            "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml"
           }
         ],
         "cpuTees": []
@@ -2407,7 +2407,7 @@
         "nvSwitchResourceName": "",
         "nvLinkPartitionResources": [],
         "resourceNaming": "",
-        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/4a42896d96d92b0e762fe86bf6d3e680f0b7b604/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
+        "sourceUrl": "https://github.com/kata-containers/kata-containers/blob/f3150848dd9a2b526efac9271e88425535a8c54c/tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml"
       }
     }
   ]

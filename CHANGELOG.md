@@ -13,6 +13,8 @@ All notable changes to KRAB are documented in this file.
 
 ### Changed
 
+- Pin Kata Deploy to the chart and image built from Kata Containers commit
+  `f3150848`.
 - Update kata-device-plugin to 0.2.0.
 - Update kata-device-provisioner to 0.1.0.
 - Update the Linux preflight PCI inventory dependency to pcilibs-rs 0.2.1.

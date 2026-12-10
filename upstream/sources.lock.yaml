@@ -2,43 +2,37 @@ schemaVersion: 1
 sources:
   - id: kata-deploy-helpers
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: "4.4.0"
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/templates/_helpers.tpl
     cache: kata-containers/_helpers.tpl
     sha256: 8190c8084852c2cacf8a636160616ef9b99d8865419d18fc08acaa53084488a8
   - id: kata-chart
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: "4.4.0"
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/Chart.yaml
     cache: kata-containers/Chart.yaml
     sha256: 8ba17a5e8c5e3b8e87a7640f6301955b1a0b271b62f3f483c171fe0e3508f88c
   - id: kata-values
     repository: kata-containers/kata-containers
-    ref: 4a42896d96d92b0e762fe86bf6d3e680f0b7b604
-    pullRequest: 14644
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml
     cache: kata-containers/values.yaml
     sha256: 9d8df0badafaff4ab53003b5cd582ae28fc4b89fa06ceb326400d61b0a5f7243
   - id: kata-node-feature-rule
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: "4.4.0"
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/templates/node-feature-rules.yaml
     cache: kata-containers/node-feature-rules.yaml
     sha256: 78f4a3c50079d90a4362b7380bf231ba841e32cf7084372e5493ba43d83956b0
   - id: kata-versions
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: "4.4.0"
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: versions.yaml
     cache: kata-containers/versions.yaml
-    sha256: 84a4689ff26628cdf6ff735c4ce7c133184f0109e7d331af109b79c0ae9e4bc1
+    sha256: 271c4141ca73154bff7997effb1b1b2d14c3e0324fe916ca01d89cf4e56aa613
   - id: kata-nvidia-profile
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: "4.4.0"
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-gpu.values.yaml
     cache: kata-containers/try-kata-nvidia-gpu.values.yaml
     sha256: c9e4f0666ed389660455b68da0366ad328e0fb4221987d90a9f0eafe7035fe9d
@@ -184,15 +178,13 @@ sources:
     sha256: 2374fa469b6d908891fc7379ad23a3adb6c5c7bc6a9226f4685335a7acad9e3e
   - id: kata-nvidia-cpu-profile
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: 4.4.0
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-nvidia-cpu.values.yaml
     cache: kata-containers/try-kata-nvidia-cpu.values.yaml
     sha256: 4157bdd5ccd009f62e3fdfa2f4fbccf73003c5f018c2276a4574f3e524a52427
   - id: kata-tee-profile
     repository: kata-containers/kata-containers
-    ref: f9cbda4d235b345340bf461e4aaba8c89e841d8d
-    release: 4.4.0
+    ref: f3150848dd9a2b526efac9271e88425535a8c54c
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/try-kata-tee.values.yaml
     cache: kata-containers/try-kata-tee.values.yaml
     sha256: f3687de7573cd8e2fd284abda50e8aef0252f1c4da39c743cfa8329ce13e639b

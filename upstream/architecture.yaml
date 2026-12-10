@@ -2,6 +2,9 @@ schemaVersion: 1
 status: prerelease
 notice: KRAB 0.5.0-rc.0 is prerelease software. Review generated values before deploying.
 namespace: kata-system
+kataDeploySnapshot:
+  chartVersion: 0.0.0-dev.f3150848
+  image: quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c
 images:
   kubectl:
     reference: quay.io/kata-containers/kubectl

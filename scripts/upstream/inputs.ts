@@ -9,12 +9,23 @@ export async function loadInputs(root: string, cachePath: (id: string) => string
   const kataVersions = await readYaml(cachePath('kata-versions'))
   const nfdChart = await readYaml(cachePath('nfd-chart'))
   const nfdValues = await readYaml(cachePath('nfd-values'))
-  const plannedArchitecture = await readYaml(resolve(root, 'upstream/architecture.yaml'))
+  const { kataDeploySnapshot, ...plannedArchitecture } =
+    await readYaml(resolve(root, 'upstream/architecture.yaml'))
   const krabChart = await readYaml(resolve(root, 'charts/krab/Chart.yaml'))
   const krabValues = await readYaml(resolve(root, 'charts/krab/values.yaml'))
   const krabSchema = JSON.parse(await readFile(resolve(root, 'charts/krab/values.schema.json'), 'utf8'))
   const kataValuesRaw = await readFile(cachePath('kata-values'), 'utf8')
   const kataValues = parse(kataValuesRaw)
+  if (kataDeploySnapshot) {
+    const { chartVersion, image } = kataDeploySnapshot
+    if (!/^0\.0\.0-dev\.[0-9a-f]{8}$/.test(chartVersion) ||
+        !/^quay\.io\/kata-containers\/kata-deploy-ci@sha256:[0-9a-f]{64}$/.test(image)) {
+      throw new Error('Kata Deploy snapshot requires a commit-specific chart and an image digest')
+    }
+    kataChart.version = chartVersion
+    kataChart.appVersion = chartVersion
+    kataValues.image = { ...kataValues.image, reference: image, tag: chartVersion }
+  }
   // Specialized shims live in complete example profiles as of Kata 4.3.
   // Import their shim blocks without replacing the base chart's global defaults.
   const kataShimSources: Record<string, string> = Object.fromEntries(

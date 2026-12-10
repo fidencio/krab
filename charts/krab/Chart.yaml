@@ -20,7 +20,7 @@ annotations:
   artifacthub.io/prerelease: "true"
   artifacthub.io/changes: |
     - kind: changed
-      description: Update Kata Containers to 4.4.0.
+      description: Pin Kata Containers to commit f3150848.
     - kind: changed
       description: Update Node Feature Discovery to 0.20.1.
     - kind: changed
@@ -33,7 +33,7 @@ dependencies:
     repository: oci://registry.k8s.io/nfd/charts
     condition: node-feature-discovery.enabled
   - name: kata-deploy
-    version: "4.4.0"
+    version: "0.0.0-dev.f3150848"
     repository: oci://ghcr.io/kata-containers/kata-deploy-charts
     condition: kata-deploy.enabled
   - name: kata-device-plugin

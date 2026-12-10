@@ -38,6 +38,14 @@ const pinned = async (id: string) => {
 test('generated catalog carries accurate upstream chart data', async () => {
   const catalog = await loadJson<ExplorerCatalog>('src/generated/catalog.json')
   const kataChart = await pinned('kata-chart')
+  const architecture = parse(await readFile(resolve(root, 'upstream/architecture.yaml'), 'utf8'))
+  const snapshot = architecture.kataDeploySnapshot
+  const kataChartVersion = snapshot?.chartVersion ?? String(kataChart.values.version)
+  if (snapshot) {
+    assert.equal(snapshot.chartVersion, `0.0.0-dev.${kataChart.source.ref.slice(0, 8)}`)
+    const chartValues = parse(await readFile(resolve(root, 'charts/krab/values.yaml'), 'utf8'))
+    assert.equal(chartValues['kata-deploy'].image.reference, snapshot.image)
+  }
   const kataVersions = await pinned('kata-versions')
   const nfdChart = await pinned('nfd-chart')
   const nfdValues = await pinned('nfd-values')
@@ -158,7 +166,7 @@ test('generated catalog carries accurate upstream chart data', async () => {
     ],
   )
   assert.match(vendor.sourceUrl, /^https:\/\/github\.com\/kata-containers\//)
-  assert.equal(vendor.runtime.chart.version, String(kataChart.values.version))
+  assert.equal(vendor.runtime.chart.version, kataChartVersion)
   assert.equal(
     vendor.runtime.chart.ociReference,
     'oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy',
@@ -171,7 +179,7 @@ test('generated catalog carries accurate upstream chart data', async () => {
     ...nfdValues.values.image,
     tag: nfdValues.values.image.tag || String(nfdChart.values.appVersion),
   })
-  assert.equal(catalog.plannedArchitecture.charts.kataDeploy.version, String(kataChart.values.version))
+  assert.equal(catalog.plannedArchitecture.charts.kataDeploy.version, kataChartVersion)
   assert.equal(
     catalog.plannedArchitecture.charts.devicePlugin.version,
     String(devicePluginChart.values.version),

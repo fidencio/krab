@@ -36,7 +36,7 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `plannedArchitecture.charts.nfd.image.*` | `nfd-values`, with an absent tag filled from `nfd-chart` appVersion | Image defaults from NFD. |
 | `plannedArchitecture.charts.nfd.repository` | Generator's OCI registry mapping | Published NFD chart location. |
 | `plannedArchitecture.charts.nfd.valuesKey`, `.required` | `upstream/architecture.yaml` | KRAB dependency policy. |
-| `plannedArchitecture.charts.kataDeploy.chartName`, `.version` | `kata-chart` | Kata chart metadata. |
+| `plannedArchitecture.charts.kataDeploy.chartName`, `.version` | `kata-chart`, or `upstream/architecture.yaml` for the packaged snapshot version | Kata chart metadata. |
 | `plannedArchitecture.charts.devicePlugin.chartName`, `.version`, `.appVersion` | `device-plugin-chart` | Device-plugin chart metadata. |
 | `plannedArchitecture.charts.provisioner.chartName`, `.version`, `.appVersion` | `provisioner-chart` | Provisioner chart metadata. |
 | `plannedArchitecture.charts.{kataDeploy,devicePlugin,provisioner}.required` | `upstream/architecture.yaml` | KRAB dependency policy. |
@@ -60,7 +60,7 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[].hardwareFamilies[].evidenceUrls[]` | Evidence IDs in `upstream/compatibility.json` | Resolved through `sources.lock.yaml`. |
 | `vendors[].hardwareFamilies[].sourceUrl` | Generator contract | Locked profile README provenance. |
 | `vendors[].hardwareFamilies[].experimental` | `upstream/compatibility.json` or generator default | Reviewed hardware status. |
-| `vendors[].runtime.chart.name`, `.version`, `.appVersion` | `kata-chart` | Kata chart metadata. |
+| `vendors[].runtime.chart.name`, `.version`, `.appVersion` | `kata-chart`, or `upstream/architecture.yaml` for the packaged snapshot version | Kata chart metadata. |
 | `vendors[].runtime.chart.ociReference` | `kata-nvidia-profile` | OCI install reference in the pinned example. |
 | `vendors[].runtime.chart.namespace` | `upstream/architecture.yaml` for Custom and CPU TEE paths; `provisioner-profiles` for NVIDIA | The latter is parsed from the pinned README. |
 | `vendors[].runtime.chart.valuesFileName`, `.sourceUrl` | Generator contract | Output filename and pinned chart link. |
@@ -70,7 +70,7 @@ generator itself owns derived labels, links, ordering, and schema versions.
 | `vendors[].runtime.chart.values.shims.disableAll` | Generator contract | KRAB enables only the selected shims. |
 | `vendors[custom].runtime.chart.values.shims.{qemu-snp-runtime-rs,qemu-tdx-runtime-rs,qemu-se-runtime-rs}.runtimeClass.nodeSelector.*` | `upstream/compatibility.json` | Reviewed TEE selectors, checked against Kata or NFD rules. |
 | `vendors[].runtime.chart.values.shims.qemu-nvidia-cpu-runtime-rs.containerd.snapshotter` | Generator contract | KRAB's EROFS choice for that shim. |
-| `vendors[].runtime.chart.values.image.*` | `kata-values`, with an absent tag filled from `kata-chart` appVersion | Kata deployment image. |
+| `vendors[].runtime.chart.values.image.*` | `kata-values`, with an absent tag filled from `kata-chart` appVersion | Kata deployment image. A snapshot pins its OCI digest in `upstream/architecture.yaml`. |
 | `vendors[].runtime.chart.values.kubectlImage.*` | `upstream/architecture.yaml` | KRAB's selected kubectl image. |
 | `vendors[].runtime.chart.values.job.dispatcherImage.*` | `kata-values` | Kata dispatcher image. |
 | `vendors[nvidia].runtime.chart.values.job.*` except `dispatcherImage` | `kata-nvidia-profile` | Other pinned NVIDIA job fields. |
