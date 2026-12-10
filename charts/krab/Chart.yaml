@@ -2,8 +2,8 @@ apiVersion: v2
 name: krab
 description: Kata Reference Architecture Builder umbrella chart
 type: application
-version: 0.4.0
-appVersion: "0.4.0"
+version: 0.5.0-rc.0
+appVersion: "0.5.0-rc.0"
 home: https://github.com/kata-containers/krab
 sources:
   - https://github.com/kata-containers/krab
@@ -17,7 +17,7 @@ maintainers:
     url: https://github.com/fidencio
 annotations:
   artifacthub.io/license: Apache-2.0
-  artifacthub.io/prerelease: "false"
+  artifacthub.io/prerelease: "true"
   artifacthub.io/changes: |
     - kind: changed
       description: Update Kata Containers to 4.4.0.

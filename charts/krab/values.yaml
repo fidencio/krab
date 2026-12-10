@@ -8,7 +8,7 @@ nvidia:
 global:
   krab:
     continuousConformance: false
-    nodeImage: ghcr.io/kata-containers/krab-preflight:0.4.0
+    nodeImage: ghcr.io/kata-containers/krab-preflight:0.5.0-rc.0
     nvidiaCpuTees: []
     conformancePolicy: []
 

@@ -1,6 +1,6 @@
 schemaVersion: 1
-status: stable
-notice: KRAB 0.4.0. Review generated values before deploying.
+status: prerelease
+notice: KRAB 0.5.0-rc.0 is prerelease software. Review generated values before deploying.
 namespace: kata-system
 images:
   kubectl:

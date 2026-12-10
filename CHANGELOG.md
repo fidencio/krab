@@ -2,13 +2,14 @@
 
 All notable changes to KRAB are documented in this file.
 
-## [Unreleased]
+## [0.5.0-rc.0] - Unreleased
 
 ### Added
 
 - Expose NVIDIA HGX Rx00 Rubin passthrough and confidential GPU modes on AMD64.
-- Show NVLink partition workload requests and support an opt-in Fabric Manager
-  Service VM in the Helm chart.
+- Enable the Fabric Manager Service VM for eligible NVLink profiles. The web
+  and terminal builders expose its partition layout, image, and RuntimeClass
+  overrides. Workloads can request an advertised NVLink partition.
 
 ### Changed
 
