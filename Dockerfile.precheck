@@ -38,8 +38,10 @@ COPY preflight/Cargo.toml preflight/Cargo.lock ./
 COPY core/Cargo.toml /build/core/Cargo.toml
 COPY core/src /build/core/src
 # Cache dependency compilation separately from the frequently changing sources.
+# Select the binary so Cargo defers dependency-usage linting until the real
+# sources are copied; the placeholder intentionally uses no dependencies.
 RUN mkdir src && echo 'fn main() {}' > src/main.rs && \
-    cargo build --release --locked --target "$(cat rust-target)" && rm -r src
+    cargo build --release --locked --bin krab-preflight --target "$(cat rust-target)" && rm -r src
 COPY preflight/src ./src
 RUN find src -type f -exec touch {} + && \
     cargo build --release --locked --target "$(cat rust-target)" && \
