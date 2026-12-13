@@ -14,10 +14,11 @@ sources:
     sha256: 8ba17a5e8c5e3b8e87a7640f6301955b1a0b271b62f3f483c171fe0e3508f88c
   - id: kata-values
     repository: kata-containers/kata-containers
-    ref: f3150848dd9a2b526efac9271e88425535a8c54c
+    ref: d672a7b80086eae0e494d849572ceb34084b7d9e
     path: tools/packaging/kata-deploy/helm-chart/kata-deploy/values.yaml
     cache: kata-containers/values.yaml
-    sha256: 9d8df0badafaff4ab53003b5cd582ae28fc4b89fa06ceb326400d61b0a5f7243
+    sha256: d73a5412efcade907f31b4b8a6ead5ddc2f09268ac44b6d204e78de6db01212a
+    pullRequest: 14686
   - id: kata-node-feature-rule
     repository: kata-containers/kata-containers
     ref: f3150848dd9a2b526efac9271e88425535a8c54c
@@ -94,11 +95,11 @@ sources:
     sha256: 0e5b98f9b4e8b105f81cde4c3b850eaa60040685bd22c427b95ae4cc2787b50d
   - id: provisioner-values
     repository: kata-containers/kata-device-provisioner
-    ref: a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc
-    release: v0.1.0
+    ref: 6463ed4a8a89f390a12a9ceebabdd64ca4b0e0b7
     path: deploy/helm/kata-device-provisioner/values.yaml
     cache: kata-device-provisioner/values.yaml
-    sha256: 7404bcba79bcaadfd4c5cdd6a22da588104be78de6274daa901b0f33c9c02be3
+    sha256: fd7c90613feb8376bd7930605309c6b93ecf36aeb3fd9f8842cecf7b2c624b50
+    pullRequest: 47
   - id: provisioner-node-feature-rule
     repository: kata-containers/kata-device-provisioner
     ref: a1e1ce5aad75bf879d24de98d2aa8b1b70ce2afc

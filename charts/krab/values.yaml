@@ -43,7 +43,7 @@ kata-deploy:
   job:
     dispatcherImage:
       reference: ghcr.io/kata-containers/k8s-job-dispatcher
-      tag: "0.5.0"
+      tag: "0.5.1"
   shims:
     disableAll: true
 
@@ -70,7 +70,7 @@ kata-device-provisioner:
   job:
     dispatcherImage:
       reference: ghcr.io/kata-containers/k8s-job-dispatcher
-      tag: "0.5.0"
+      tag: "0.5.1"
   profiles: {}
 
 # Optional owner for NVSwitch fabrics. Empty overrides use KRAB's image and
