@@ -102,6 +102,9 @@ pub fn apply_presets(
         "nvidiaCpuTees":tees,
         "conformancePolicy": if config.advanced.continuous_conformance { deployment_policy(config, vendor, shims)? } else { Vec::new() },
     }});
+    if config.uses_fabric_only_cpu_shim(vendor) {
+        values["global"]["krab"]["fabricCpuBaseOnly"] = json!(true);
+    }
     Ok(())
 }
 

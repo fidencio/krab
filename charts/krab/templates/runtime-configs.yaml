@@ -1,0 +1,44 @@
+{{- if (index .Values "kata-deploy").enabled -}}
+{{- $dependency := index .Subcharts "kata-deploy" -}}
+{{- $context := dict "Values" (deepCopy $dependency.Values) "Release" .Release "Chart" $dependency.Chart "Capabilities" .Capabilities "Template" .Template -}}
+{{- $fabric := and (include "krab.fabricServiceEnabled" .) (not .Values.fabricService.runtimeClassName) -}}
+{{- if $fabric -}}
+  {{- $custom := $context.Values.customRuntimes -}}
+  {{- if hasKey $custom.runtimes "krab-fabric" -}}
+    {{- fail "custom runtime name krab-fabric is reserved for KRAB's fabric service" -}}
+  {{- end -}}
+  {{- $_ := set $custom "enabled" true -}}
+  {{- $_ := set $custom.runtimes "krab-fabric" (dict "baseConfig" "qemu-nvidia-cpu-runtime-rs" "runtimeClass" (include "krab.fabricRuntimeClass" .) "containerd" (dict "snapshotter" "erofs") "dropIn" "# The installed NVIDIA assets determine the fabric profile.\n") -}}
+{{- end -}}
+{{- $config := include "kata-deploy.customConfigsConfigMap" $context | fromYaml | default dict -}}
+{{- $data := $config.data | default dict -}}
+{{- /* Fabric daemons require the GPU extension even when no GPU handler
+       is exposed to workloads. */ -}}
+{{- $assets := deepCopy $context -}}
+{{- if $fabric -}}
+  {{- $gpu := index $assets.Values.shims "qemu-nvidia-gpu-runtime-rs" | default dict -}}
+  {{- $_ := set $gpu "enabled" true -}}
+  {{- $_ := set $gpu "supportedArches" (list "amd64") -}}
+  {{- $_ := set $assets.Values.shims "qemu-nvidia-gpu-runtime-rs" $gpu -}}
+{{- end -}}
+{{- $_ := set $data "krab-artifact-shims-x86-64" (include "kata-deploy.getEnabledShimsForArch" (dict "root" $assets "arch" "amd64") | trim) -}}
+{{- $_ := set $data "krab-custom-runtimes-enabled" (ternary "true" "false" (and $context.Values.customRuntimes.enabled (not (empty $context.Values.customRuntimes.runtimes)))) -}}
+{{- if $fabric -}}
+  {{- $_ := set $data "krab-fabric-handler" (include "krab.fabricHandler" .) -}}
+  {{- $lines := list -}}
+  {{- range $line := splitList "\n" (index $data "custom-runtimes.list") -}}
+    {{- if hasPrefix (printf "%s:" (include "krab.fabricHandler" $)) $line -}}
+      {{- $line = printf "%s:qemu-nvidia-cpu-runtime-rs:erofs::amd64" (include "krab.fabricHandler" $) -}}
+    {{- end -}}
+    {{- $lines = append $lines $line -}}
+  {{- end -}}
+  {{- $_ := set $data "custom-runtimes.list" (join "\n" $lines) -}}
+{{- end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-runtime-configs
+  namespace: {{ .Release.Namespace }}
+data:
+{{- toYaml $data | nindent 2 }}
+{{- end -}}

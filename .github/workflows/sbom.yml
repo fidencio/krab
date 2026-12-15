@@ -47,7 +47,12 @@ jobs:
           nvidia:
             enabled: true
           kata-deploy:
+            snapshotter:
+              setup: [erofs]
             shims:
+              qemu-nvidia-cpu-runtime-rs:
+                enabled: true
+                supportedArches: [amd64]
               qemu-nvidia-gpu-runtime-rs:
                 enabled: true
                 supportedArches: [amd64]

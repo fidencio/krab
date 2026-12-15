@@ -70,6 +70,11 @@ computing with AMD SEV-SNP or Intel TDX. KRAB derives the CC profile from
 the released Rubin passthrough profile. Select **NVIDIA PCIe
 GPUs** with passthrough for discrete cards such as the Tesla T4.
 
+NVIDIA deployments using KRAB's fabric service require the **EROFS snapshotter**
+on the service nodes even when GPU tenant workloads use Nydus. The CPU-based
+fabric service has its own EROFS runtime handler, and generated values configure
+both snapshotters when needed. See [fabric service requirements](charts/krab/README.md#nvlink-fabric-partitions).
+
 With Kata deployment disabled, KRAB supplies the pinned CPU feature rules for
 AMD SNP and Intel TDX through shared or existing NFD. This lets confidential GPU
 provisioning select capable nodes without installing Kata first.

@@ -235,6 +235,10 @@
                 ]
               }
             },
+            "fabricCpuBaseOnly": {
+              "type": "boolean",
+              "description": "The builder added the NVIDIA CPU base only for its private fabric handler."
+            },
             "conformancePolicy": {
               "type": "array",
               "maxItems": 32,

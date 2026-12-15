@@ -185,8 +185,9 @@ test('direct Helm installs default to the Service VM for shared-fabric profiles'
     '--set', 'kata-device-provisioner.enabled=true',
     '--set', 'kata-device-provisioner.profiles.gpu.enabled=true',
     '--set', 'kata-device-provisioner.profiles.gpu.bindFabric=true',
-    '--set', 'kata-deploy.shims.qemu-nvidia-gpu-runtime-rs.enabled=true',
-    '--set-json', 'kata-deploy.shims.qemu-nvidia-gpu-runtime-rs.supportedArches=["amd64"]']
+    '--set', 'kata-deploy.shims.qemu-nvidia-cpu-runtime-rs.enabled=true',
+    '--set-json', 'kata-deploy.shims.qemu-nvidia-cpu-runtime-rs.supportedArches=["amd64"]',
+    '--set-json', 'kata-deploy.snapshotter.setup=["erofs"]']
   const hasService = (mode: string, ...overrides: string[]) => {
     const output = helm(...args, '--set-string',
       `kata-device-provisioner.profiles.gpu.ccMode=${mode}`, ...overrides)
@@ -235,13 +236,21 @@ test('Rubin CC deploys with the bundled fmclient image and restricted Service VM
   verifyManifests(output, 'Rubin with generated fabric runtime')
   assert.match(output, /--bind-fabric/)
   const manifests = parseAllDocuments(output).map((doc) => doc.toJS())
-  const shim = manifests.find((item) => item?.metadata.name === 'kata-qemu-nvidia-gpu-runtime-rs-example')
+  const shim = manifests.find((item) => item?.metadata.name === 'kata-qemu-nvidia-cpu-runtime-rs-example')
   const runtime = manifests.find((item) => item?.kind === 'RuntimeClass' &&
     item.metadata.name === 'rubin-fabric')
   assert.ok(shim)
   assert.ok(runtime)
-  assert.equal(runtime.handler, shim.handler)
+  assert.equal(runtime.handler, 'kata-qemu-nvidia-fabric-runtime-rs-example')
+  assert.notEqual(runtime.handler, shim.handler)
   assert.deepEqual(runtime.overhead, shim.overhead)
+  assert.equal(manifests.some(item => item?.metadata?.name === 'kata-qemu-nvidia-gpu-runtime-rs-example'), false)
+  const configs = manifests.find(item => item?.kind === 'ConfigMap' && item.metadata.name === 'krab-runtime-configs')
+  assert.match(configs.data['custom-runtimes.list'], /^kata-qemu-nvidia-fabric-runtime-rs-example:qemu-nvidia-cpu-runtime-rs:erofs::amd64/m)
+  assert.equal(configs.data['krab-fabric-handler'], runtime.handler)
+  assert.equal(configs.data['krab-custom-runtimes-enabled'], 'true')
+  assert.ok(parse(values)['kata-deploy'].snapshotter.setup.includes('erofs'))
+  assert.ok(parse(values)['kata-deploy'].snapshotter.setup.includes('nydus'))
   assert.equal(runtime.scheduling.nodeSelector['kata-deploy.katacontainers.io/example'], 'true')
   assert.equal(runtime.scheduling.nodeSelector['kata.feature.node.kubernetes.io/managed-fabric'], 'true')
   assert.equal(runtime.scheduling.nodeSelector['nvidia.com/cc.ready.state'], undefined)
@@ -277,6 +286,59 @@ test('Rubin CC deploys with the bundled fmclient image and restricted Service VM
   assert.deepEqual(devicePluginBinding.spec.matchResources.namespaceSelector.matchExpressions, [
     { key: 'kubernetes.io/metadata.name', operator: 'NotIn', values: ['gpu-system'] },
   ])
+})
+
+test('fabric CPU handler preserves user runtimes and reaches every node stage', () => {
+  const args = ['template', 'krab', chart, '--namespace', 'kata-system',
+    '--set', 'fabricService.enabled=true',
+    '--set', 'kata-deploy.shims.qemu-nvidia-cpu-runtime-rs.enabled=true',
+    '--set-json', 'kata-deploy.shims.qemu-nvidia-cpu-runtime-rs.supportedArches=["amd64"]',
+    '--set-json', 'kata-deploy.snapshotter.setup=["erofs"]',
+    '--set', 'kata-deploy.customRuntimes.enabled=true',
+    '--set-json', 'kata-deploy.customRuntimes.runtimes=' + JSON.stringify({
+      user: {
+        baseConfig: 'qemu-runtime-rs',
+        runtimeClass: 'apiVersion: node.k8s.io/v1\nkind: RuntimeClass\nmetadata:\n  name: user-runtime\nhandler: kata-user',
+        dropIn: '[hypervisor.qemu]\ndefault_vcpus=3\n',
+      },
+    })]
+  const manifests = parseAllDocuments(helm(...args)).map(doc => doc.toJS())
+  const config = manifests.find(item => item?.kind === 'ConfigMap' && item.metadata.name === 'krab-runtime-configs')
+  assert.match(config.data['custom-runtimes.list'], /^kata-user:qemu-runtime-rs:/m)
+  assert.match(config.data['custom-runtimes.list'], /^kata-qemu-nvidia-fabric-runtime-rs:qemu-nvidia-cpu-runtime-rs:erofs::amd64$/m)
+  assert.equal(config.data['dropin-kata-user.toml'], '[hypervisor.qemu]\ndefault_vcpus=3\n')
+  assert.ok(config.data['krab-artifact-shims-x86-64'].split(/\s+/).includes('qemu-nvidia-gpu-runtime-rs'))
+  const jobs = manifests.filter(item => item?.kind === 'ConfigMap')
+    .flatMap(item => Object.values(item.data ?? {}))
+    .filter((source): source is string => typeof source === 'string' && source.includes('krab-node-setup'))
+    .map(source => parse(source)).filter(item => item?.kind === 'Job')
+  assert.equal(jobs.length, 2)
+  for (const job of jobs) {
+    const pod = job.spec.template.spec
+    assert.equal(pod.volumes.find((v: {name: string}) => v.name === 'custom-configs').configMap.name, config.metadata.name)
+    for (const container of [...pod.initContainers, ...pod.containers]) {
+      assert.equal(container.volumeMounts.filter((m: {name: string}) => m.name === 'custom-configs').length, 1)
+      if (container.name === 'krab-node-setup') {
+        assert.ok(container.args.includes('--fabric-handler-file'))
+      } else {
+        const shims = container.env.find((e: {name: string}) => e.name === 'SHIMS_X86_64')
+        if (container.name === 'artifacts') {
+          assert.deepEqual(shims.valueFrom.configMapKeyRef, {
+            name: config.metadata.name, key: 'krab-artifact-shims-x86-64',
+          })
+        } else if (shims) {
+          assert.equal(shims.value.includes('qemu-nvidia-gpu-runtime-rs'), false)
+        }
+        const flags = container.env.filter((e: {name: string}) => e.name === 'CUSTOM_RUNTIMES_ENABLED')
+        assert.equal(flags.length, 1)
+        assert.deepEqual(flags[0].valueFrom.configMapKeyRef, {
+          name: config.metadata.name, key: 'krab-custom-runtimes-enabled',
+        })
+      }
+    }
+  }
+  assert.throws(() => helm(...args, '--set-json', 'kata-deploy.snapshotter.setup=["nydus"]'), /requires the EROFS snapshotter/)
+  assert.throws(() => helm(...args, '--set', 'kata-deploy.deploymentMode=daemonset'), /requires kata-deploy.deploymentMode=job/)
 })
 
 test('packaged KRAB chart renders each selectable runtime shim', async (t) => {
