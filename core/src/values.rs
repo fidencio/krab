@@ -1,4 +1,4 @@
-use crate::config::{find, items, text, validate_schema, Config, Result, NVIDIA_GPU_PASSTHROUGH};
+use crate::config::{find, items, text, validate_schema, Config, Result};
 use serde_json::{json, Map, Value};
 
 /// Helm-style recursive mapping merge; sequences and scalars replace defaults.
@@ -95,6 +95,9 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
                     .any(|selected| a.as_str() == Some(selected)))
                 .collect::<Vec<_>>());
         }
+        if config.uses_fabric_only_cpu_shim(vendor) && id == "qemu-nvidia-cpu-runtime-rs" {
+            value["supportedArches"] = json!(["amd64"]);
+        }
         if value["agent"].is_object() {
             value["agent"]["httpsProxy"] = json!(config.runtime.https_proxy.trim());
             value["agent"]["noProxy"] = json!(config.runtime.no_proxy.trim());
@@ -122,7 +125,7 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
                 .collect()
         };
     let mut defaults = json!({});
-    let fabric_only_passthrough = config.uses_fabric_only_passthrough_shim(vendor);
+    let fabric_only_cpu = config.uses_fabric_only_cpu_shim(vendor);
     for arch in arches {
         let candidates: Vec<_> = shims
             .iter()
@@ -130,7 +133,7 @@ fn build_inner(config: &Config, catalog: &Value, validate: bool) -> Result<Value
                 let id = text(&s["id"]);
                 items(&s["supportedArches"]).contains(&json!(arch))
                     && crate::cpu::tee_for_runtime(id).is_none()
-                    && !(fabric_only_passthrough && id == NVIDIA_GPU_PASSTHROUGH)
+                    && !(fabric_only_cpu && id == "qemu-nvidia-cpu-runtime-rs")
                     && (config.vendor != "custom"
                         || (!id.split('-').any(|p| ["snp", "tdx", "se"].contains(&p))
                             && !id.contains("nvidia-gpu")))

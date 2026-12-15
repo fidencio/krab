@@ -307,20 +307,16 @@ impl Config {
         })
     }
 
-    pub(crate) fn uses_fabric_only_passthrough_shim(&self, vendor: &Value) -> bool {
+    pub(crate) fn uses_fabric_only_cpu_shim(&self, vendor: &Value) -> bool {
         self.components.kata_deploy.unwrap_or(true)
             && self
                 .fabric_service(vendor)
                 .as_ref()
                 .is_some_and(FabricService::uses_default_runtime)
             && !self
-                .hardware
-                .values()
-                .any(|selection| selection.mode == "off")
-            && !self
                 .runtimes
                 .iter()
-                .any(|runtime| runtime == NVIDIA_GPU_PASSTHROUGH)
+                .any(|runtime| runtime == "qemu-nvidia-cpu-runtime-rs")
     }
 
     pub fn shims<'a>(&self, vendor: &'a Value) -> Result<Vec<&'a Value>> {
@@ -345,8 +341,8 @@ impl Config {
                 }
             }
         }
-        if self.uses_fabric_only_passthrough_shim(vendor) {
-            ids.push(NVIDIA_GPU_PASSTHROUGH.into());
+        if self.uses_fabric_only_cpu_shim(vendor) {
+            ids.push("qemu-nvidia-cpu-runtime-rs".into());
         }
         let mut result = Vec::new();
         for id in ids {

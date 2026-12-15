@@ -326,7 +326,7 @@ test('Custom combines CPU TEEs and NVIDIA GPU profiles in one deployment', async
   const generated = parse(values)
   const shims = generated['kata-deploy'].shims
   assert.deepEqual(Object.keys(shims), [
-    'disableAll', 'qemu-tdx-runtime-rs', 'qemu-snp-runtime-rs', 'qemu-nvidia-gpu-runtime-rs',
+    'disableAll', 'qemu-tdx-runtime-rs', 'qemu-snp-runtime-rs', 'qemu-nvidia-gpu-runtime-rs', 'qemu-nvidia-cpu-runtime-rs',
   ])
   assert.deepEqual(shims['qemu-tdx-runtime-rs'].runtimeClass.nodeSelector,
     { 'intel.feature.node.kubernetes.io/tdx': 'true' })
@@ -618,9 +618,10 @@ test('NVIDIA artifacts pin every component image version', async () => {
     amd64: 'qemu-nvidia-gpu-runtime-rs',
   })
   assert.equal(
-    generatedValues['kata-deploy'].shims['qemu-nvidia-cpu-runtime-rs'],
-    undefined,
+    generatedValues['kata-deploy'].shims['qemu-nvidia-cpu-runtime-rs'].enabled,
+    true,
   )
+  assert.equal(generatedValues.global.krab.fabricCpuBaseOnly, true)
 
   const tdxValues = parse(
     buildValuesBundle(

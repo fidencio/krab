@@ -72,25 +72,40 @@ image `ghcr.io/kata-containers/krab-fmclient:0.1.0-rc.1` and creates the
 `<release>-fabric` RuntimeClass for the Service VM. Generated values
 include the image, the partition layout, and the name of the class KRAB
 creates under `fabricService.managedRuntimeClassName`. The builder enables
-the NVIDIA GPU passthrough shim used by this class. For CC deployments, the Service VM uses the ordinary
-Kata GPU RuntimeClass as the infrastructure fabric owner. Tenant pods
-use the separate SNP or TDX RuntimeClass for their confidential VMs.
+the NVIDIA CPU base profile and installs a KRAB-only
+`kata-qemu-nvidia-fabric-runtime-rs` handler for this class. It does not enable
+the GPU passthrough handler solely for fabric management. The fabric class is
+restricted to the infrastructure namespace and has no GPU CC readiness selector.
+The Service VM claims management devices and requests zero GPUs. Tenant pods
+use their own GPU RuntimeClass, including SNP or TDX for confidential VMs.
+
+The **EROFS snapshotter is a hard dependency for NVIDIA deployments using the
+fabric service, including when tenant GPU workloads use Nydus**. KRAB configures
+EROFS for the service VM independently of the tenant snapshotter. Every node
+hosting the service VM needs the host EROFS prerequisites. Disabling KRAB's EROFS
+utility installation means those utilities must already be provided.
 
 The Service VM pod requests and limits are `2` CPU and `4Gi` of memory, based
-on NVIDIA's [reference sizing]. With Kata 4.4.0's NVIDIA runtime handler,
-the guest boots with three vCPUs and 4.5 GiB after Kata adds its guest overhead
+on NVIDIA's [reference sizing]. With the CPU profile tested for Kata 4.5.0,
+the guest boots with three vCPUs and 4,224 MiB after Kata adds its guest overhead
 and rounds up the vCPU count. Kubernetes counts RuntimeClass pod overhead
 separately when placing the pod. For a custom RuntimeClass, verify the guest
 size with that handler.
 
-Kata's NVIDIA guest image and GPU extension provide the driver, Fabric
-Manager, and NVLSM. NVRC starts Fabric Manager in shared NVSwitch mode when
+The CPU base supplies the NVIDIA guest image. KRAB's node stage adds the matching
+NVIDIA kernel, measured GPU extension, and management-device cold-plug settings
+before CRI registration. It also inherits the NVIDIA agent initialization
+timeouts: the fabric stack starts before the agent, so the CPU base's short
+connection budget is insufficient. The extension supplies Fabric Manager, NVLSM, and their
+required modules and libraries. NVRC starts Fabric Manager in shared NVSwitch mode when
 it detects the fabric-only PCI topology. The container runs `fmclient` with
 a Fabric Manager SDK that matches the version in the guest.
 
-For direct Helm installs, the chart enables the Service VM when an enabled
+For direct Helm installs, use `kata-deploy.deploymentMode: job`. The chart
+enables the Service VM when an enabled
 non-Protected-PCIe provisioner profile sets `bindFabric: true`. Include Kata
-Deploy's `qemu-nvidia-gpu-runtime-rs` shim values. For GPU-only passthrough
+Deploy's `qemu-nvidia-cpu-runtime-rs` shim values and enable the EROFS snapshotter.
+KRAB installs the GPU extension for its private fabric handler. For GPU-only passthrough
 with hand-authored values, set `bindFabric: false` on the affected profiles.
 The generated RuntimeClass uses Kubernetes 1.30 or later and is restricted
 to the release namespace. KRAB's generated values authorize that namespace

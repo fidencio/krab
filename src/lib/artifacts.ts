@@ -493,6 +493,8 @@ export function importValuesBundle(
   const runtimeValues = asRecord(root[dependencies.runtimeValuesKey])
   const configuredShims = { ...asRecord(runtimeValues.shims) }
   const nodeSetup = asRecord(asRecord(root.global).krab)
+  const isFabricBase = (id: string) => nodeSetup.fabricCpuBaseOnly === true &&
+    id === 'qemu-nvidia-cpu-runtime-rs'
   const cpuPresets = new Set(Array.isArray(nodeSetup.nvidiaCpuTees)
     ? nodeSetup.nvidiaCpuTees.filter((tee) => tee === 'tdx' || tee === 'snp')
       .map((tee) => `qemu-nvidia-cpu-${tee}-runtime-rs`)
@@ -623,11 +625,11 @@ export function importValuesBundle(
     selectedShimIds:
       vendor.hardwareFamilies.length === 0 || vendor.id === 'custom'
         ? enabledShimIds.filter((id) =>
-            vendor.runtime.shims.some((shim) => shim.id === id && !id.includes('nvidia-gpu')),
+            !isFabricBase(id) && vendor.runtime.shims.some((shim) => shim.id === id && !id.includes('nvidia-gpu')),
           )
         : enabledShimIds.filter((id) =>
             vendor.runtime.shims.some(
-              (shim) => shim.id === id && shim.userSelectable,
+              (shim) => shim.id === id && shim.userSelectable && !isFabricBase(id),
             ),
           ),
     runtimeHttpsProxy: String(firstAgent.httpsProxy ?? ''),
@@ -814,7 +816,7 @@ export function importValuesBundle(
         ? { architectures: Object.keys(asRecord(runtimeValues.defaultShim)).length > 0
           ? Object.keys(asRecord(runtimeValues.defaultShim))
           : [...new Set(vendor.runtime.shims
-            .filter(({ id }) => enabledShimIds.includes(id) ||
+            .filter(({ id }) => (!isFabricBase(id) && enabledShimIds.includes(id)) ||
               advanced.customRuntimes.some(({ baseConfig }) => baseConfig === id))
             .flatMap(({ supportedArches }) => supportedArches))] }
         : {}),
