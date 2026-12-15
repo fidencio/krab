@@ -24,6 +24,8 @@ struct Options {
     #[arg(long)]
     cpu_tee: Vec<String>,
     #[arg(long)]
+    fabric_handler_file: Option<PathBuf>,
+    #[arg(long)]
     remove: bool,
 }
 
@@ -40,6 +42,7 @@ pub fn run(args: &[String]) -> ExitCode {
     };
     if crate::platform::architecture() != "amd64" {
         options.cpu_tee.clear();
+        options.fabric_handler_file = None;
     }
     match prepare(&options) {
         Ok(()) => ExitCode::SUCCESS,
@@ -121,6 +124,45 @@ fn prepare(options: &Options) -> Result<()> {
     }
     // Validate all requested profiles before changing any runtime.
     let mut updates = Vec::new();
+    if let Some(marker) = options
+        .fabric_handler_file
+        .as_ref()
+        .filter(|path| path.exists())
+    {
+        let handler = fs::read_to_string(marker)?;
+        let handler = handler.trim();
+        ensure!(
+            handler.starts_with("kata-qemu-nvidia-fabric-runtime-rs")
+                && handler
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+            "Invalid fabric handler"
+        );
+        let defaults = installation.join("share/defaults/kata-containers");
+        let target = defaults.join(format!("custom-runtimes/{handler}/config.d"));
+        ensure!(
+            target.is_dir(),
+            "Kata did not prepare the fabric CPU handler"
+        );
+        let reference = defaults.join("runtime-rs/configuration-qemu-nvidia-gpu-runtime-rs.toml");
+        let kubelet = fs::canonicalize(&reference)?
+            .parent()
+            .context("reference directory")?
+            .join("config.d/22-kubelet-root.toml");
+        let kubelet = if kubelet.exists() {
+            Some(fs::read_to_string(kubelet)?)
+        } else {
+            None
+        };
+        let derived = krab_core::fabric::derive(
+            &fs::read_to_string(&reference)
+                .with_context(|| format!("read {}", reference.display()))?,
+            &options.install_dir.display().to_string(),
+            kubelet.as_deref(),
+        )
+        .map_err(anyhow::Error::msg)?;
+        updates.push((target.join("40-krab-fabric-profile.toml"), derived));
+    }
     for tee in &options.cpu_tee {
         let name = krab_core::cpu::runtime_name(tee).map_err(anyhow::Error::msg)?;
         let base = format!("qemu-nvidia-gpu-{tee}-runtime-rs");
@@ -218,6 +260,7 @@ mod tests {
             continuous_conformance: false,
             deployment_policy: None,
             cpu_tee: vec!["tdx".into()],
+            fabric_handler_file: None,
             remove: false,
         }
     }
@@ -257,6 +300,33 @@ mod tests {
         assert_eq!(fs::read_to_string(path).unwrap(), result);
         assert!(!root.path().join(OWNER).exists());
     }
+    #[test]
+    fn fabric_stage_preserves_extension_integrity_and_is_repeatable() {
+        let root = tempfile::tempdir().unwrap();
+        let defaults = root.path().join("opt/kata/share/defaults/kata-containers");
+        let target = defaults.join("custom-runtimes/kata-qemu-nvidia-fabric-runtime-rs/config.d");
+        fs::create_dir_all(&target).unwrap();
+        fs::create_dir_all(defaults.join("runtime-rs")).unwrap();
+        let source = defaults.join("runtime-rs/configuration-qemu-nvidia-gpu-runtime-rs.toml");
+        let reference = "[hypervisor.qemu]\nkernel='/opt/kata/nvidia-kernel'\npcie_root_port=8\n[runtime]\npod_resource_api_sock='/var/lib/kubelet/pod-resources/kubelet.sock'\n[[hypervisor.qemu.guest_extension_images]]\nname='gpu'\npath='/opt/kata/gpu.img'\nverity_params='root_hash=trusted'\n[agent.kata]\ndial_timeout_ms=1000\nreconnect_timeout_ms=1200000\ncreate_container_timeout=1200\nlaunch_process_timeout=15\n";
+        fs::write(&source, reference).unwrap();
+        let marker = root.path().join("fabric-handler");
+        fs::write(&marker, "kata-qemu-nvidia-fabric-runtime-rs").unwrap();
+        let mut opts = options(root.path());
+        opts.cpu_tee.clear();
+        opts.fabric_handler_file = Some(marker);
+        prepare(&opts).unwrap();
+        let path = target.join("40-krab-fabric-profile.toml");
+        let before = fs::read_to_string(&path).unwrap();
+        assert!(before.contains("root_hash=trusted"));
+        assert!(before.contains("root-port"));
+        prepare(&opts).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), before);
+        fs::write(&source, reference.replace("root_hash=trusted", "")).unwrap();
+        assert!(prepare(&opts).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), before);
+    }
+
     #[test]
     fn refuses_another_deployments_service_and_a_manual_service() {
         let root = tempfile::tempdir().unwrap();

@@ -9,6 +9,7 @@ pub mod cpu_cc;
 pub mod deployment;
 #[cfg(feature = "configuration")]
 mod engine;
+pub mod fabric;
 #[cfg(feature = "configuration")]
 pub mod values;
 #[cfg(feature = "configuration")]
