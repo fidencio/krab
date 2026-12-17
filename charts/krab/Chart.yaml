@@ -2,8 +2,8 @@ apiVersion: v2
 name: krab
 description: Kata Reference Architecture Builder umbrella chart
 type: application
-version: 0.5.0-rc.0
-appVersion: "0.5.0-rc.0"
+version: 0.5.0-rc.1
+appVersion: "0.5.0-rc.1"
 home: https://github.com/kata-containers/krab
 sources:
   - https://github.com/kata-containers/krab
@@ -33,7 +33,7 @@ dependencies:
     repository: oci://registry.k8s.io/nfd/charts
     condition: node-feature-discovery.enabled
   - name: kata-deploy
-    version: "0.0.0-dev.f3150848"
+    version: "0.0.0-dev.88c7c99a"
     repository: oci://ghcr.io/kata-containers/kata-deploy-charts
     condition: kata-deploy.enabled
   - name: kata-device-plugin

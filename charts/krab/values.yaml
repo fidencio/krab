@@ -8,7 +8,7 @@ nvidia:
 global:
   krab:
     continuousConformance: false
-    nodeImage: ghcr.io/kata-containers/krab-preflight:0.5.0-rc.0
+    nodeImage: ghcr.io/kata-containers/krab-preflight:0.5.0-rc.1
     nvidiaCpuTees: []
     conformancePolicy: []
 
@@ -35,8 +35,8 @@ kata-deploy:
   selinux:
     enabled: false
   image:
-    reference: quay.io/kata-containers/kata-deploy-ci@sha256:7f4796d2ae6838d12e060567ee920f85aed45f300dd478ccbea58a66909d425c
-    tag: "0.0.0-dev.f3150848"
+    reference: quay.io/kata-containers/kata-deploy-ci@sha256:b28c59ec69fb878d2b952f032d93a7991d60525ea8036fe79b7dfcf82e4655aa
+    tag: "0.0.0-dev.88c7c99a"
   kubectlImage:
     reference: quay.io/kata-containers/kubectl
     tag: v1.37.0
