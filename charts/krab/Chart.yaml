@@ -20,7 +20,9 @@ annotations:
   artifacthub.io/prerelease: "true"
   artifacthub.io/changes: |
     - kind: changed
-      description: Pin Kata Containers to commit f3150848.
+      description: Pin Kata Containers to commit 88c7c99a.
+    - kind: changed
+      description: Update kata-device-plugin and fmclient to 0.3.0.
     - kind: changed
       description: Update Node Feature Discovery to 0.20.1.
     - kind: changed
