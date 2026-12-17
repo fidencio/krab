@@ -3,9 +3,9 @@ FROM rust:1.100-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends protobuf-compiler \
     && rm -rf /var/lib/apt/lists/*
 
-# Upstream fmclient with NVLink layout activation from kata-device-plugin #133.
-ADD --checksum=sha256:fedc7ef5f17d26e7d4c7fa10582e715336e76a90067cb51eb993cec64b867368 \
-    https://codeload.github.com/kata-containers/kata-device-plugin/tar.gz/bea6253f5862a665d2e9ecd3e5801de8d847d89a \
+# Upstream fmclient with NVLink layout activation from kata-device-plugin v0.3.0.
+ADD --checksum=sha256:f91d633a6f2141057748943c376783cbaf56eff2a1bff59a8d4359be4d054562 \
+    https://codeload.github.com/kata-containers/kata-device-plugin/tar.gz/0609810ab3995870e9acb7974618b44fca9ef1f7 \
     /tmp/plugin.tar.gz
 WORKDIR /build
 RUN tar -xzf /tmp/plugin.tar.gz --strip-components=1
