@@ -147,7 +147,7 @@ partitions or replacing the Service VM pod. The chart uses an OnDelete update
 strategy so an upgrade does not automatically replace the fabric holder.
 
 [reference sizing]: https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/#preparing-the-service-virtual-machine
-[fmclient Dockerfile]: https://github.com/kata-containers/kata-device-plugin/blob/v0.2.0/crates/fmclient/Dockerfile
+[fmclient Dockerfile]: https://github.com/kata-containers/kata-device-plugin/blob/v0.3.0/crates/fmclient/Dockerfile
 
 ## NVIDIA profiles
 
