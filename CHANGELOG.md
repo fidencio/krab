@@ -2,6 +2,19 @@
 
 All notable changes to KRAB are documented in this file.
 
+## [0.5.0-rc.1] - 2026-12-17
+
+### Changed
+
+- Pin Kata Deploy to commit `88c7c99a`, with a preserved deployment image
+  digest and commit-specific Helm chart.
+- Update kata-device-plugin and the bundled fmclient to 0.3.0, including
+  NVLink partition activation by layout.
+- Use a dedicated CPU runtime for Fabric Manager Service VMs and prepare
+  CPU fabric profiles from the NVIDIA guest assets.
+- Update k8s-job-dispatcher to 0.5.1 and refresh Rust, JavaScript, build-image,
+  and GitHub Actions dependencies.
+
 ## [0.5.0-rc.0] - Unreleased
 
 ### Added

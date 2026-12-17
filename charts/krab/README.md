@@ -179,7 +179,7 @@ Install the chart with:
 ```sh
 helm upgrade --install krab \
   oci://ghcr.io/kata-containers/krab \
-  --version 0.5.0-rc.0 \
+  --version 0.5.0-rc.1 \
   --namespace kata-system \
   --create-namespace \
   --values values.yaml

@@ -769,7 +769,7 @@ dependencies = [
 
 [[package]]
 name = "krab"
-version = "0.5.0-rc.0"
+version = "0.5.0-rc.1"
 dependencies = [
  "clap",
  "clap_complete",
@@ -787,7 +787,7 @@ dependencies = [
 
 [[package]]
 name = "krab-core"
-version = "0.5.0-rc.0"
+version = "0.5.0-rc.1"
 dependencies = [
  "jsonschema",
  "serde",
@@ -798,7 +798,7 @@ dependencies = [
 
 [[package]]
 name = "krab-preflight"
-version = "0.5.0-rc.0"
+version = "0.5.0-rc.1"
 dependencies = [
  "anyhow",
  "clap",
