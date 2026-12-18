@@ -3,6 +3,10 @@
 {{- if semverCompare "<1.30.0-0" .Capabilities.KubeVersion.Version }}
 {{- fail "The generated fabric RuntimeClass requires Kubernetes 1.30 or later" }}
 {{- end }}
+{{- if .Release.IsUpgrade }}
+{{- $class := lookup "node.k8s.io/v1" "RuntimeClass" "" $name }}
+{{- include "krab.checkFabricHandler" (dict "class" $class "handler" (include "krab.fabricHandler" .) "release" .Release) }}
+{{- end }}
 {{ include "krab.fabricRuntimeClass" . }}
 ---
 # This non-confidential handler can run on nodes with confidential GPUs.

@@ -79,6 +79,17 @@ restricted to the infrastructure namespace and has no GPU CC readiness selector.
 The Service VM claims management devices and requests zero GPUs. Tenant pods
 use their own GPU RuntimeClass, including SNP or TDX for confidential VMs.
 
+Kubernetes does not allow changing the handler of an existing RuntimeClass.
+If an upgrade requires a different handler, delete the RuntimeClass named in
+the error message and retry the upgrade. For example, run
+`kubectl delete runtimeclass krab-fabric`.
+
+Helm recreates the RuntimeClass with the new handler. Existing pods continue
+running, but new pods that require this RuntimeClass cannot start until it is
+recreated. Restart existing pods to use the new handler.
+
+Offline `helm template` runs cannot detect handler changes.
+
 The **EROFS snapshotter is a hard dependency for NVIDIA deployments using the
 fabric service, including when tenant GPU workloads use Nydus**. KRAB configures
 EROFS for the service VM independently of the tenant snapshotter. Every node

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test, { after } from 'node:test'
@@ -118,6 +118,36 @@ test('packaged KRAB defaults and precheck chart lint and render as unique YAML r
   const resources = verifyManifests(precheck, 'precheck defaults')
   assert.equal(resources.filter((resource) => resource.kind === 'Job').length, 2)
   assert.ok(resources.some((resource) => resource.kind === 'ConfigMap'))
+})
+
+test('managed fabric upgrades only suggest deleting a class owned by this release', () => {
+  // Offline Helm renders cannot look up a live RuntimeClass.
+  const fixture = mkdtempSync(join(temporaryDirectory, 'fabric-upgrade-'))
+  mkdirSync(join(fixture, 'templates'))
+  writeFileSync(join(fixture, 'Chart.yaml'), 'apiVersion: v2\nname: fixture\nversion: 0.1.0\n')
+  copyFileSync(join(chart, 'templates/_fabric-service.tpl'), join(fixture, 'templates/_fabric-service.tpl'))
+  writeFileSync(join(fixture, 'templates/check.yaml'),
+    '{{ include "krab.checkFabricHandler" (dict "class" .Values.live "handler" "new-handler" "release" .Release) }}')
+
+  function check(handler: string, namespace = 'kata-system') {
+    const live = {
+      handler,
+      metadata: {
+        name: 'rubin-fabric',
+        annotations: {
+          'meta.helm.sh/release-name': 'krab',
+          'meta.helm.sh/release-namespace': namespace,
+        },
+      },
+    }
+    return helm('template', 'krab', fixture, '--namespace', 'kata-system', '--is-upgrade',
+      '--set-json', 'live=' + JSON.stringify(live))
+  }
+
+  helm('template', 'krab', fixture, '--is-upgrade')
+  check('new-handler')
+  assert.throws(() => check('old-handler'), /old-handler.*new-handler.*kubectl delete runtimeclass rubin-fabric/)
+  assert.throws(() => check('old-handler', 'other'), /Cannot verify release ownership/)
 })
 
 test('opt-in Fabric Manager Service VM claims one fabric and activates the default layout', () => {

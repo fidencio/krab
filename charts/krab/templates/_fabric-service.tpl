@@ -6,6 +6,18 @@
 kata-qemu-nvidia-fabric-runtime-rs{{ with (index .Values "kata-deploy").env.multiInstallSuffix }}-{{ . }}{{ end }}
 {{- end -}}
 
+{{- define "krab.checkFabricHandler" -}}
+{{- $class := .class -}}
+{{- if and $class (ne $class.handler .handler) -}}
+{{- $annotations := $class.metadata.annotations | default dict -}}
+{{- $reason := printf "RuntimeClass %s has immutable handler %q, but this upgrade requires %q." $class.metadata.name $class.handler .handler -}}
+{{- if or (ne (index $annotations "meta.helm.sh/release-name") .release.Name) (ne (index $annotations "meta.helm.sh/release-namespace") .release.Namespace) -}}
+{{- fail (printf "%s Cannot verify release ownership. Choose a different fabricService.managedRuntimeClassName." $reason) -}}
+{{- end -}}
+{{- fail (printf "%s When safe to interrupt new pod admission for this class, run `kubectl delete runtimeclass %s` and retry the Helm upgrade." $reason $class.metadata.name) -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "krab.fabricRuntimeClass" -}}
 {{- $kata := index .Values "kata-deploy" -}}
 {{- if not (and $kata.enabled (dig "shims" "qemu-nvidia-cpu-runtime-rs" "enabled" false $kata)) -}}
